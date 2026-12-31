@@ -30,7 +30,7 @@ In-app notifications keep everyone updated on **team requests**, **event changes
 - **Shared Resources, Community Help & Progress:** Team equipment/supplies list, community needs posting, **Offer help** responses showing who is helping and what is needed, plus owner progress updates across `Open`, `In progress`, and `Resolved`.
 - **In-App Notifications & Preferences:** Live unread counts, category filters, mark-all-read/clear-all, and toggleable notification preferences.
 - **Polish, Accessibility & Privacy:** Reusable `LoadingStateView`, live-region `FeedbackBanner`, error `EmptyStateView`, WCAG AA+ contrast improvements, visible keyboard focus outlines, 44–48px touch targets, `Semantics` labels, `PrivacyGuard` contact restrictions, and opt-in neighbourhood filtering.
-- **Verified Quality:** Verified with `flutter analyze` (0 issues), `flutter test` (35/35 tests passed), and `flutter build web --release` (exit code 0, font tree-shaking 99.0% reduction).
+- **Verified Quality:** Verified with `flutter analyze` (0 issues), `flutter test` (35/35 tests passed), `flutter build web --release`, `flutter build apk --release` (`50.3 MB`), and `flutter build appbundle --release` (`49.8 MB`).
 
 ---
 
@@ -157,6 +157,8 @@ flutter build apk --release
 | Static Analysis | `flutter analyze` | **PASS** — `No issues found!` |
 | Unit & Widget Tests | `flutter test` | **PASS** — `35/35 tests passed` |
 | Web Release Build | `flutter build web --release` | **PASS** — `Built build\web` (Wasm dry run succeeded) |
+| Android Release APK | `flutter build apk --release` | **PASS** — `apk/tevora-1.0.0.apk` (`50.3 MB`, gitignored) |
+| Android App Bundle | `flutter build appbundle --release` | **PASS** — `apk/tevora-1.0.0.aab` (`49.8 MB`, gitignored) |
 | Auth, Discovery & Filters | `auth_provider_test.dart`, `teams_provider_test.dart`, `validators_test.dart` | **PASS** |
 | Teams, Details & Requests | `team_management_test.dart`, `widget_test.dart` | **PASS** |
 | Schedule, Resources & Needs | `schedule_resources_community_test.dart` | **PASS** |
@@ -174,12 +176,12 @@ Every milestone in this repository follows the two-commit progression workflow d
 3. Commit `CHANGELOG.md` separately as `docs(changelog): record progression for <hash>`.
 4. Push both commits to `origin/main`.
 
-Prompts 1–25 are recorded across **56 checkpoints (112 progression commits)** in [CHANGELOG.md](CHANGELOG.md).
+Prompts 1–25 are recorded across **57 checkpoints (114 progression commits)** in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## Limitations & Future Scope
 
 - **Current Scope:** Offline-first local demo dataset and on-device accounts/teams/events/resources/needs/notifications (no live cloud backend or push notification server yet).
-- **Android Binary:** Web release build is verified; run `flutter build apk --release` with a configured Android SDK to generate a local APK inside `apk/` (release binaries remain gitignored).
+- **Android Binaries:** Local release artifacts `apk/tevora-1.0.0.apk` (`50.3 MB`) and `apk/tevora-1.0.0.aab` (`49.8 MB`) are built and verified locally (kept gitignored to avoid committing large binaries).
 - **Future Enhancements:** Cloud sync and authentication, live team chat, push reminders before events, and photo uploads for shared equipment and community needs.
