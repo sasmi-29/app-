@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d1e5ea0] - 2026-12-31 12:49:54 IST
+
+- **Progression**: `5a7cba1` --> `076dc99` --> `d1e5ea0`
+- **Old Commit Hash**: `5a7cba1` (changelog commit: `076dc99`)
+- **New Commit Hash**: `d1e5ea0`
+- **Timestamp (IST)**: `2026-12-31 12:49:54 IST`
+- **Commit Message**: `feat(privacy): protect private emails and gate location usage`
+
+### Progression Summary
+Added PrivacyGuard restricting organizer emails to organizers or approved members and applicant emails to organizers.
+Hid organizer email in TeamDetailPage until authorized and verified AndroidManifest declares zero upfront location permissions.
+Added opt-in 'Use my area' consent dialog in DiscoverScreen and a Privacy & permissions card in ProfileScreen.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [5a7cba1] - 2026-12-31 12:49:10 IST
 
 - **Progression**: `60dc83e` --> `9ce4a0c` --> `5a7cba1`
