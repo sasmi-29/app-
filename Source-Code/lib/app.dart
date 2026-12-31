@@ -3,19 +3,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app_constants.dart';
 import 'providers/auth_provider.dart';
+import 'providers/teams_provider.dart';
 import 'routes/app_destinations.dart';
 import 'screens/community/community_needs_screen.dart';
+import 'screens/discover/discover_screen.dart';
 import 'screens/profile/profile_screen.dart';
 import 'screens/schedule/schedule_screen.dart';
 import 'screens/shell/app_shell.dart';
 import 'screens/teams/teams_screen.dart';
 import 'theme/app_theme.dart';
-import 'widgets/empty_state_view.dart';
 
 class TevoraApp extends StatefulWidget {
-  const TevoraApp({super.key, this.authProvider});
+  const TevoraApp({
+    super.key,
+    this.authProvider,
+    this.teamsProvider,
+  });
 
   final AuthProvider? authProvider;
+  final TeamsProvider? teamsProvider;
 
   @override
   State<TevoraApp> createState() => _TevoraAppState();
@@ -24,6 +30,9 @@ class TevoraApp extends StatefulWidget {
 class _TevoraAppState extends State<TevoraApp> {
   late final AuthProvider _authProvider;
   late final bool _ownsAuthProvider;
+  late final TeamsProvider _teamsProvider;
+  late final bool _ownsTeamsProvider;
+
   int _selectedIndex = TevoraTab.discover.index;
   ThemeMode _themeMode = ThemeMode.system;
 
@@ -32,7 +41,11 @@ class _TevoraAppState extends State<TevoraApp> {
     super.initState();
     _ownsAuthProvider = widget.authProvider == null;
     _authProvider = widget.authProvider ?? AuthProvider();
+    _ownsTeamsProvider = widget.teamsProvider == null;
+    _teamsProvider = widget.teamsProvider ?? TeamsProvider();
+
     _authProvider.loadSession();
+    _teamsProvider.loadJoinedTeams();
     _loadThemeMode();
   }
 
@@ -40,6 +53,9 @@ class _TevoraAppState extends State<TevoraApp> {
   void dispose() {
     if (_ownsAuthProvider) {
       _authProvider.dispose();
+    }
+    if (_ownsTeamsProvider) {
+      _teamsProvider.dispose();
     }
     super.dispose();
   }
@@ -75,35 +91,38 @@ class _TevoraAppState extends State<TevoraApp> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = <Widget>[
-      const SafeArea(
-        child: EmptyStateView(
-          icon: Icons.explore_rounded,
-          title: 'Discover Teams',
-          message: 'Neighbourhood sports team discovery is coming next.',
-        ),
-      ),
-      TeamsScreen(onBrowseTeams: () => _selectTab(TevoraTab.discover.index)),
-      const ScheduleScreen(),
-      const CommunityNeedsScreen(),
-      ProfileScreen(
-        authProvider: _authProvider,
-        themeMode: _themeMode,
-        onThemeModeChanged: _setThemeMode,
-      ),
-    ];
+    return ListenableBuilder(
+      listenable: _teamsProvider,
+      builder: (context, _) {
+        final pages = <Widget>[
+          DiscoverScreen(teamsProvider: _teamsProvider),
+          TeamsScreen(
+            teamsProvider: _teamsProvider,
+            onBrowseTeams: () => _selectTab(TevoraTab.discover.index),
+          ),
+          const ScheduleScreen(),
+          const CommunityNeedsScreen(),
+          ProfileScreen(
+            authProvider: _authProvider,
+            themeMode: _themeMode,
+            onThemeModeChanged: _setThemeMode,
+            joinedTeamsCount: _teamsProvider.joinedCount,
+          ),
+        ];
 
-    return MaterialApp(
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: AppShell(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _selectTab,
-        pages: pages,
-      ),
+        return MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: _themeMode,
+          home: AppShell(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: _selectTab,
+            pages: pages,
+          ),
+        );
+      },
     );
   }
 }
