@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/sport_team.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notifications_provider.dart';
 import '../../providers/resources_provider.dart';
 import '../../providers/teams_provider.dart';
 import '../../theme/app_colors.dart';
@@ -12,6 +13,7 @@ import '../../widgets/empty_state_view.dart';
 import '../../widgets/membership_requests_section.dart';
 import '../../widgets/team_card.dart';
 import '../../widgets/team_resources_section.dart';
+import '../notifications/notifications_screen.dart';
 import '../teams/create_team_screen.dart';
 import '../teams/edit_team_screen.dart';
 import 'team_detail_page.dart';
@@ -22,12 +24,14 @@ class DiscoverScreen extends StatefulWidget {
     required this.teamsProvider,
     required this.authProvider,
     this.resourcesProvider,
+    this.notificationsProvider,
     this.onRequestSignIn,
   });
 
   final TeamsProvider teamsProvider;
   final AuthProvider authProvider;
   final ResourcesProvider? resourcesProvider;
+  final NotificationsProvider? notificationsProvider;
   final VoidCallback? onRequestSignIn;
 
   @override
@@ -166,19 +170,59 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                   ],
                                 ),
                               ),
-                              FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: AppColors.primaryDark,
-                                ),
-                                onPressed: () => CreateTeamScreen.open(
-                                  context,
-                                  teamsProvider: widget.teamsProvider,
-                                  authProvider: widget.authProvider,
-                                  onRequestSignIn: widget.onRequestSignIn,
-                                ),
-                                icon: const Icon(Icons.add_rounded),
-                                label: const Text('Create team'),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  if (widget.notificationsProvider != null)
+                                    ListenableBuilder(
+                                      listenable: widget.notificationsProvider!,
+                                      builder: (ctx, _) {
+                                        final count = widget
+                                            .notificationsProvider!.unreadCount;
+                                        return OutlinedButton.icon(
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: Colors.white,
+                                            side: const BorderSide(
+                                              color: Colors.white70,
+                                            ),
+                                          ),
+                                          onPressed: () =>
+                                              NotificationsScreen.open(
+                                            ctx,
+                                            notificationsProvider:
+                                                widget.notificationsProvider!,
+                                          ),
+                                          icon: Icon(
+                                            count > 0
+                                                ? Icons
+                                                    .notifications_active_rounded
+                                                : Icons.notifications_outlined,
+                                            size: 18,
+                                          ),
+                                          label: Text(
+                                            count > 0
+                                                ? 'Alerts ($count)'
+                                                : 'Alerts',
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: AppColors.primaryDark,
+                                    ),
+                                    onPressed: () => CreateTeamScreen.open(
+                                      context,
+                                      teamsProvider: widget.teamsProvider,
+                                      authProvider: widget.authProvider,
+                                      onRequestSignIn: widget.onRequestSignIn,
+                                    ),
+                                    icon: const Icon(Icons.add_rounded),
+                                    label: const Text('Create team'),
+                                  ),
+                                ],
                               ),
                             ],
                           ),

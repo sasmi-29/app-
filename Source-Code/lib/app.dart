@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app_constants.dart';
+import 'models/app_notification.dart';
 import 'providers/auth_provider.dart';
 import 'providers/community_needs_provider.dart';
 import 'providers/events_provider.dart';
+import 'providers/notifications_provider.dart';
 import 'providers/resources_provider.dart';
 import 'providers/teams_provider.dart';
 import 'routes/app_destinations.dart';
@@ -24,6 +26,7 @@ class TevoraApp extends StatefulWidget {
     this.eventsProvider,
     this.resourcesProvider,
     this.needsProvider,
+    this.notificationsProvider,
   });
 
   final AuthProvider? authProvider;
@@ -31,6 +34,7 @@ class TevoraApp extends StatefulWidget {
   final EventsProvider? eventsProvider;
   final ResourcesProvider? resourcesProvider;
   final CommunityNeedsProvider? needsProvider;
+  final NotificationsProvider? notificationsProvider;
 
   @override
   State<TevoraApp> createState() => _TevoraAppState();
@@ -47,6 +51,8 @@ class _TevoraAppState extends State<TevoraApp> {
   late final bool _ownsResourcesProvider;
   late final CommunityNeedsProvider _needsProvider;
   late final bool _ownsNeedsProvider;
+  late final NotificationsProvider _notificationsProvider;
+  late final bool _ownsNotificationsProvider;
 
   int _selectedIndex = TevoraTab.discover.index;
   ThemeMode _themeMode = ThemeMode.system;
@@ -64,12 +70,16 @@ class _TevoraAppState extends State<TevoraApp> {
     _resourcesProvider = widget.resourcesProvider ?? ResourcesProvider();
     _ownsNeedsProvider = widget.needsProvider == null;
     _needsProvider = widget.needsProvider ?? CommunityNeedsProvider();
+    _ownsNotificationsProvider = widget.notificationsProvider == null;
+    _notificationsProvider =
+        widget.notificationsProvider ?? NotificationsProvider();
 
     _authProvider.loadSession();
     _teamsProvider.loadAll();
     _eventsProvider.loadAll();
     _resourcesProvider.loadAll();
     _needsProvider.loadAll();
+    _notificationsProvider.loadAll();
     _loadThemeMode();
   }
 
@@ -89,6 +99,9 @@ class _TevoraAppState extends State<TevoraApp> {
     }
     if (_ownsNeedsProvider) {
       _needsProvider.dispose();
+    }
+    if (_ownsNotificationsProvider) {
+      _notificationsProvider.dispose();
     }
     super.dispose();
   }
@@ -134,6 +147,7 @@ class _TevoraAppState extends State<TevoraApp> {
             teamsProvider: _teamsProvider,
             authProvider: _authProvider,
             resourcesProvider: _resourcesProvider,
+            notificationsProvider: _notificationsProvider,
             onRequestSignIn: _goToProfile,
           ),
           TeamsScreen(
@@ -148,13 +162,28 @@ class _TevoraAppState extends State<TevoraApp> {
             teamsProvider: _teamsProvider,
             authProvider: _authProvider,
             onRequestSignIn: _goToProfile,
+            onEventChanged: (title, body) => _notificationsProvider.notify(
+              title: title,
+              body: body,
+              category: NotificationCategory.eventChanges,
+            ),
           ),
           CommunityNeedsScreen(
             needsProvider: _needsProvider,
             authProvider: _authProvider,
+            onRequestSignIn: _goToProfile,
+            onCommunityUpdated: (title, body) => _notificationsProvider.notify(
+              title: title,
+              body: body,
+              category: NotificationCategory.communityUpdates,
+            ),
           ),
           ProfileScreen(
             authProvider: _authProvider,
+            teamsProvider: _teamsProvider,
+            eventsProvider: _eventsProvider,
+            needsProvider: _needsProvider,
+            notificationsProvider: _notificationsProvider,
             themeMode: _themeMode,
             onThemeModeChanged: _setThemeMode,
             joinedTeamsCount: _teamsProvider.joinedCount,

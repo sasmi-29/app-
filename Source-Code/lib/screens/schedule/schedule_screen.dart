@@ -18,12 +18,14 @@ class ScheduleScreen extends StatelessWidget {
     required this.teamsProvider,
     required this.authProvider,
     this.onRequestSignIn,
+    this.onEventChanged,
   });
 
   final EventsProvider eventsProvider;
   final TeamsProvider teamsProvider;
   final AuthProvider authProvider;
   final VoidCallback? onRequestSignIn;
+  final void Function(String title, String body)? onEventChanged;
 
   Future<void> _handleRespond(
     BuildContext context,
@@ -100,6 +102,10 @@ class ScheduleScreen extends StatelessWidget {
       await eventsProvider.cancelEvent(
         eventId: event.id,
         actorUserId: user.id,
+      );
+      onEventChanged?.call(
+        'Event cancelled: ${event.title}',
+        '${event.teamName} cancelled the session scheduled for ${event.formattedDate}.',
       );
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
