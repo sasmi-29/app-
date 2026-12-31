@@ -25,12 +25,24 @@ class TeamsProvider extends ChangeNotifier {
   String? get selectedLocation => _selectedLocation;
   bool get onlyOpenTeams => _onlyOpenTeams;
 
-  bool get hasActiveFilters =>
-      _searchQuery.trim().isNotEmpty ||
-      _selectedSport != null ||
-      _selectedSkillLevel != null ||
-      _selectedLocation != null ||
-      _onlyOpenTeams;
+  int get activeFilterCount {
+    var count = 0;
+    if (_searchQuery.trim().isNotEmpty) count++;
+    if (_selectedSport != null) count++;
+    if (_selectedSkillLevel != null) count++;
+    if (_selectedLocation != null) count++;
+    if (_onlyOpenTeams) count++;
+    return count;
+  }
+
+  bool get hasActiveFilters => activeFilterCount > 0;
+
+  SportTeam? teamById(String teamId) {
+    for (final team in _allTeams) {
+      if (team.id == teamId) return team;
+    }
+    return null;
+  }
 
   List<String> get availableLocations {
     final locations = _allTeams.map((t) => t.neighbourhood).toSet().toList()
@@ -57,7 +69,7 @@ class TeamsProvider extends ChangeNotifier {
       }
       if (query.isNotEmpty) {
         final haystack =
-            '${team.name} ${team.sport.label} ${team.location} ${team.neighbourhood} ${team.skillLevel.label} ${team.description}'
+            '${team.name} ${team.sport.label} ${team.location} ${team.neighbourhood} ${team.skillLevel.label} ${team.captainName} ${team.description}'
                 .toLowerCase();
         if (!haystack.contains(query)) return false;
       }
