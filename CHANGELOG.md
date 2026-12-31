@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7cd4ce7] - 2026-12-31 12:04:19 IST
+
+- **Progression**: `2733122` --> `666993e` --> `7cd4ce7`
+- **Old Commit Hash**: `2733122` (changelog commit: `666993e`)
+- **New Commit Hash**: `7cd4ce7`
+- **Timestamp (IST)**: `2026-12-31 12:04:19 IST`
+- **Commit Message**: `feat(schedule): add EventCard and AttendanceSummaryBar widgets`
+
+### Progression Summary
+Added AttendanceSummaryBar displaying Going, Maybe, and Can't attend counts with a proportional bar.
+Built EventCard displaying clear dates, times, venues, event types, cancelled states, and interactive RSVP ChoiceChips.
+Included organizer-only Edit event and Cancel event actions.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [2733122] - 2026-12-31 12:03:51 IST
 
 - **Progression**: `a6389df` --> `d8d7668` --> `2733122`
