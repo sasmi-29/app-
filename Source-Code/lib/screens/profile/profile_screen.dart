@@ -1,14 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/team_event.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/community_needs_provider.dart';
+import '../../providers/events_provider.dart';
+import '../../providers/notifications_provider.dart';
+import '../../providers/teams_provider.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
+import '../../widgets/edit_profile_sheet.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/surface_card.dart';
 import '../auth/sign_in_screen.dart';
 import '../auth/sign_out_screen.dart';
 import '../auth/sign_up_screen.dart';
+import '../community/community_need_detail_page.dart';
+import '../discover/team_detail_page.dart';
+import '../notifications/notifications_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
@@ -16,12 +25,20 @@ class ProfileScreen extends StatelessWidget {
     required this.authProvider,
     required this.themeMode,
     required this.onThemeModeChanged,
+    this.teamsProvider,
+    this.eventsProvider,
+    this.needsProvider,
+    this.notificationsProvider,
     this.joinedTeamsCount = 0,
   });
 
   final AuthProvider authProvider;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
+  final TeamsProvider? teamsProvider;
+  final EventsProvider? eventsProvider;
+  final CommunityNeedsProvider? needsProvider;
+  final NotificationsProvider? notificationsProvider;
   final int joinedTeamsCount;
 
   void _openSignIn(BuildContext context) {
@@ -88,20 +105,80 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final listenables = <Listenable>[
+      authProvider,
+      if (teamsProvider != null) teamsProvider!,
+      if (eventsProvider != null) eventsProvider!,
+      if (needsProvider != null) needsProvider!,
+      if (notificationsProvider != null) notificationsProvider!,
+    ];
 
     return SafeArea(
       child: ListenableBuilder(
-        listenable: authProvider,
+        listenable: Listenable.merge(listenables),
         builder: (context, _) {
           final user = authProvider.currentUser;
+          final joinedTeams = teamsProvider?.joinedTeams ?? const [];
+          final organizedTeams =
+              teamsProvider?.teamsOrganizedBy(user?.id) ?? const [];
+          final savedTeams = teamsProvider?.savedTeams ?? const [];
+          final followedNeeds = needsProvider?.followedNeeds ?? const [];
+          final unreadCount = notificationsProvider?.unreadCount ?? 0;
+
+          final userTeamsMap = {
+            for (final t in [...organizedTeams, ...joinedTeams]) t.id: t,
+          };
+          final allEvents = eventsProvider?.allEvents ?? const <TeamEvent>[];
+          final upcomingEvents = allEvents.where((ev) {
+            if (ev.isCancelled) return false;
+            final rsvp = eventsProvider?.userResponse(ev.id, user?.id);
+            return rsvp == AttendanceStatus.going ||
+                rsvp == AttendanceStatus.maybe ||
+                userTeamsMap.containsKey(ev.teamId);
+          }).take(4).toList();
+
+          final recentActivity = <String>[
+            if (teamsProvider != null)
+              for (final req in teamsProvider!.requestsByUser(user?.id).take(3))
+                'Membership request (${req.status.label}): ${teamsProvider!.teamById(req.teamId)?.name ?? 'Team'}',
+            if (needsProvider != null && user != null)
+              for (final need in needsProvider!.allNeeds
+                  .where((n) => n.isHelpedBy(user.id))
+                  .take(3))
+                'Offered help on: ${need.title}',
+            if (notificationsProvider != null)
+              for (final n in notificationsProvider!.allNotifications.take(2))
+                n.title,
+          ];
+
           return ResponsiveContainer(
-            maxWidth: 760,
+            maxWidth: 820,
             child: ListView(
               padding: Responsive.pagePadding(context),
               children: [
-                const SectionHeader(
+                SectionHeader(
                   title: 'Profile',
-                  subtitle: 'Manage your resident account and display preferences.',
+                  subtitle:
+                      'Your teams, upcoming events, saved items, and preferences.',
+                  trailing: notificationsProvider == null
+                      ? null
+                      : OutlinedButton.icon(
+                          onPressed: () => NotificationsScreen.open(
+                            context,
+                            notificationsProvider: notificationsProvider!,
+                          ),
+                          icon: Icon(
+                            unreadCount > 0
+                                ? Icons.notifications_active_rounded
+                                : Icons.notifications_outlined,
+                            size: 18,
+                          ),
+                          label: Text(
+                            unreadCount > 0
+                                ? 'Alerts ($unreadCount)'
+                                : 'Alerts',
+                          ),
+                        ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 if (user == null)
@@ -132,7 +209,7 @@ class ProfileScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Sign in or create a free account to save teams and connect locally.',
+                                    'Sign in or create a free account to customize your profile and track your activity.',
                                     style: textTheme.bodyMedium,
                                   ),
                                 ],
@@ -167,6 +244,7 @@ class ProfileScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             CircleAvatar(
                               radius: 30,
@@ -185,9 +263,16 @@ class ProfileScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(user.fullName, style: textTheme.titleLarge),
+                                  Text(
+                                    user.fullName,
+                                    style: textTheme.titleLarge,
+                                  ),
                                   const SizedBox(height: 2),
                                   Text(user.email, style: textTheme.bodyMedium),
+                                  if (user.bio.isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    Text(user.bio, style: textTheme.bodyLarge),
+                                  ],
                                   const SizedBox(height: 8),
                                   Wrap(
                                     spacing: 8,
@@ -203,8 +288,14 @@ class ProfileScreen extends StatelessWidget {
                                       StatusBadge(
                                         icon: Icons.groups_outlined,
                                         label:
-                                            '$joinedTeamsCount ${joinedTeamsCount == 1 ? 'team' : 'teams'} joined',
+                                            '${teamsProvider?.joinedCount ?? joinedTeamsCount} joined',
                                         tone: BadgeTone.success,
+                                      ),
+                                      StatusBadge(
+                                        icon: Icons.bookmark_outline_rounded,
+                                        label:
+                                            '${savedTeams.length} saved',
+                                        tone: BadgeTone.info,
                                       ),
                                     ],
                                   ),
@@ -214,20 +305,206 @@ class ProfileScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.lg),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: colors.error,
-                            side: BorderSide(
-                              color: colors.error.withValues(alpha: 0.45),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            FilledButton.tonalIcon(
+                              onPressed: () => EditProfileSheet.show(
+                                context,
+                                user: user,
+                                authProvider: authProvider,
+                              ),
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                              label: const Text('Edit profile'),
                             ),
-                          ),
-                          onPressed: () => _openSignOut(context),
-                          icon: const Icon(Icons.logout_rounded),
-                          label: const Text('Sign out'),
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: colors.error,
+                                side: BorderSide(
+                                  color: colors.error.withValues(alpha: 0.45),
+                                ),
+                              ),
+                              onPressed: () => _openSignOut(context),
+                              icon: const Icon(Icons.logout_rounded, size: 18),
+                              label: const Text('Sign out'),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
+                const SizedBox(height: AppSpacing.md),
+                SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Your teams', style: textTheme.titleMedium),
+                      const SizedBox(height: AppSpacing.xs),
+                      if (userTeamsMap.isEmpty)
+                        Text(
+                          'Join or create a team from Discover to see it here.',
+                          style: textTheme.bodyMedium,
+                        )
+                      else
+                        for (final team in userTeamsMap.values) ...[
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(team.sport.icon, color: colors.primary),
+                            title: Text(team.name),
+                            subtitle: Text(
+                              '${team.sport.label} · ${team.neighbourhood}',
+                            ),
+                            trailing: teamsProvider == null
+                                ? null
+                                : const Icon(Icons.chevron_right_rounded),
+                            onTap: teamsProvider == null
+                                ? null
+                                : () => TeamDetailPage.open(
+                                      context,
+                                      teamId: team.id,
+                                      teamsProvider: teamsProvider!,
+                                      authProvider: authProvider,
+                                    ),
+                          ),
+                        ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Upcoming events', style: textTheme.titleMedium),
+                      const SizedBox(height: AppSpacing.xs),
+                      if (upcomingEvents.isEmpty)
+                        Text(
+                          'RSVP to practices or games in Schedule to track them here.',
+                          style: textTheme.bodyMedium,
+                        )
+                      else
+                        for (final event in upcomingEvents)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(
+                              event.type.icon,
+                              color: colors.primary,
+                            ),
+                            title: Text(event.title),
+                            subtitle: Text(
+                              '${event.formattedDate} · ${event.timeRange}',
+                            ),
+                          ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Saved teams & followed needs',
+                        style: textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      if (savedTeams.isEmpty && followedNeeds.isEmpty)
+                        Text(
+                          'Bookmark teams or follow community needs to keep them handy here.',
+                          style: textTheme.bodyMedium,
+                        )
+                      else ...[
+                        for (final team in savedTeams)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(
+                              Icons.bookmark_rounded,
+                              color: colors.primary,
+                            ),
+                            title: Text(team.name),
+                            subtitle: Text(
+                              'Saved team · ${team.sport.label}',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Unsave team',
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () =>
+                                  teamsProvider?.toggleSaveTeam(team.id),
+                            ),
+                            onTap: teamsProvider == null
+                                ? null
+                                : () => TeamDetailPage.open(
+                                      context,
+                                      teamId: team.id,
+                                      teamsProvider: teamsProvider!,
+                                      authProvider: authProvider,
+                                    ),
+                          ),
+                        for (final need in followedNeeds)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(
+                              Icons.bookmark_added_rounded,
+                              color: colors.secondary,
+                            ),
+                            title: Text(need.title),
+                            subtitle: Text(
+                              'Followed need · ${need.status.label}',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Unfollow need',
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () =>
+                                  needsProvider?.toggleFollowNeed(need.id),
+                            ),
+                            onTap: needsProvider == null
+                                ? null
+                                : () => CommunityNeedDetailPage.open(
+                                      context,
+                                      needId: need.id,
+                                      needsProvider: needsProvider!,
+                                      authProvider: authProvider,
+                                    ),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Recent activity', style: textTheme.titleMedium),
+                      const SizedBox(height: AppSpacing.xs),
+                      if (recentActivity.isEmpty)
+                        Text(
+                          'Your requests, offers to help, and alerts will show up here.',
+                          style: textTheme.bodyMedium,
+                        )
+                      else
+                        for (final line in recentActivity)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  Icons.circle,
+                                  size: 8,
+                                  color: colors.primary,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(line, style: textTheme.bodyMedium),
+                                ),
+                              ],
+                            ),
+                          ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.md),
                 SurfaceCard(
                   child: Column(
@@ -264,21 +541,6 @@ class ProfileScreen extends StatelessWidget {
                             onThemeModeChanged(selection.first);
                           }
                         },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                SurfaceCard(
-                  child: Row(
-                    children: [
-                      Icon(Icons.shield_outlined, color: colors.primary),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          'Your Tevora profile and preferences are stored locally on this device for privacy.',
-                          style: textTheme.bodyMedium,
-                        ),
                       ),
                     ],
                   ),
