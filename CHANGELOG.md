@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9623a5c] - 2026-12-31 12:06:43 IST
+
+- **Progression**: `b9a3c7b` --> `f98bfb8` --> `9623a5c`
+- **Old Commit Hash**: `b9a3c7b` (changelog commit: `f98bfb8`)
+- **New Commit Hash**: `9623a5c`
+- **Timestamp (IST)**: `2026-12-31 12:06:43 IST`
+- **Commit Message**: `feat(resources): add shared team equipment UI and wire to team pages`
+
+### Progression Summary
+Added ResourceFormSheet and TeamResourcesSection showing shared items, details, availability badges, and optional notes.
+Supported adding items, updating availability (available, in use, needed), and removing items.
+Wired ResourcesProvider into TeamDetailPage, DiscoverScreen, TeamsScreen, and TevoraApp.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [b9a3c7b] - 2026-12-31 12:05:55 IST
 
 - **Progression**: `db34bcc` --> `e51bea5` --> `b9a3c7b`
