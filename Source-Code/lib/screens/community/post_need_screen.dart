@@ -40,6 +40,7 @@ class _PostNeedScreenState extends State<PostNeedScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   late final TextEditingController _areaController;
+  final _whatIsNeededController = TextEditingController();
   final _descriptionController = TextEditingController();
   NeedCategory? _selectedCategory;
   bool _submitted = false;
@@ -57,6 +58,7 @@ class _PostNeedScreenState extends State<PostNeedScreen> {
   void dispose() {
     _titleController.dispose();
     _areaController.dispose();
+    _whatIsNeededController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -66,14 +68,16 @@ class _PostNeedScreenState extends State<PostNeedScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _saving = true);
-    final postedBy =
-        widget.authProvider.currentUser?.fullName ?? 'Local resident';
+    final user = widget.authProvider.currentUser;
+    final postedBy = user?.fullName ?? 'Local resident';
     await widget.needsProvider.postNeed(
       title: _titleController.text,
       category: _selectedCategory!,
       area: _areaController.text,
+      whatIsNeeded: _whatIsNeededController.text,
       description: _descriptionController.text,
       postedBy: postedBy,
+      ownerId: user?.id,
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -172,6 +176,17 @@ class _PostNeedScreenState extends State<PostNeedScreen> {
                       validator: (val) => (val?.trim().isEmpty ?? true)
                           ? 'Please enter a neighbourhood or location.'
                           : null,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _whatIsNeededController,
+                      enabled: !_saving,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(
+                        labelText: 'What is needed (summary)',
+                        hintText: 'e.g. 6 spare rackets or 2 volunteers',
+                        prefixIcon: Icon(Icons.checklist_rounded),
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     TextFormField(

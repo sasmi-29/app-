@@ -9,6 +9,7 @@ import '../../widgets/empty_state_view.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/surface_card.dart';
+import 'community_need_detail_page.dart';
 import 'post_need_screen.dart';
 
 class CommunityNeedsScreen extends StatelessWidget {
@@ -16,10 +17,14 @@ class CommunityNeedsScreen extends StatelessWidget {
     super.key,
     required this.needsProvider,
     required this.authProvider,
+    this.onRequestSignIn,
+    this.onCommunityUpdated,
   });
 
   final CommunityNeedsProvider needsProvider;
   final AuthProvider authProvider;
+  final VoidCallback? onRequestSignIn;
+  final void Function(String title, String body)? onCommunityUpdated;
 
   BadgeTone _toneFor(NeedCategory category) {
     return switch (category) {
@@ -29,6 +34,17 @@ class CommunityNeedsScreen extends StatelessWidget {
       NeedCategory.coaching => BadgeTone.success,
       NeedCategory.other => BadgeTone.neutral,
     };
+  }
+
+  void _openDetails(BuildContext context, CommunityNeed need) {
+    CommunityNeedDetailPage.open(
+      context,
+      needId: need.id,
+      needsProvider: needsProvider,
+      authProvider: authProvider,
+      onRequestSignIn: onRequestSignIn,
+      onCommunityUpdated: onCommunityUpdated,
+    );
   }
 
   @override
@@ -49,7 +65,7 @@ class CommunityNeedsScreen extends StatelessWidget {
                 SectionHeader(
                   title: 'Community Needs',
                   subtitle:
-                      'Post or help with local equipment, volunteers, or venues.',
+                      'Offer help, follow updates, or post local sports needs.',
                   trailing: FilledButton.icon(
                     onPressed: () => PostNeedScreen.open(
                       context,
@@ -96,58 +112,98 @@ class CommunityNeedsScreen extends StatelessWidget {
                   )
                 else
                   for (final need in needs) ...[
-                    SurfaceCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                    Builder(
+                      builder: (context) {
+                        final following = needsProvider.isFollowing(need.id);
+                        return SurfaceCard(
+                          onTap: () => _openDetails(context, need),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              StatusBadge(
-                                icon: need.category.icon,
-                                label: need.category.label,
-                                tone: _toneFor(need.category),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Wrap(
+                                      spacing: 8,
+                                      runSpacing: 6,
+                                      children: [
+                                        StatusBadge(
+                                          icon: need.category.icon,
+                                          label: need.category.label,
+                                          tone: _toneFor(need.category),
+                                        ),
+                                        StatusBadge(
+                                          label: need.status.label,
+                                          tone: CommunityNeedDetailPage
+                                              .statusTone(need.status),
+                                        ),
+                                        if (need.helpers.isNotEmpty)
+                                          StatusBadge(
+                                            icon: Icons
+                                                .volunteer_activism_outlined,
+                                            label:
+                                                '${need.helpers.length} helping',
+                                            tone: BadgeTone.success,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => needsProvider
+                                        .toggleFollowNeed(need.id),
+                                    tooltip: following
+                                        ? 'Unfollow need'
+                                        : 'Follow need',
+                                    icon: Icon(
+                                      following
+                                          ? Icons.bookmark_added_rounded
+                                          : Icons.bookmark_add_outlined,
+                                      color: following
+                                          ? colors.primary
+                                          : colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              StatusBadge(
-                                label: need.isOpen ? 'Open' : 'Fulfilled',
-                                tone: need.isOpen
-                                    ? BadgeTone.success
-                                    : BadgeTone.neutral,
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(need.title, style: textTheme.titleMedium),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Needed: ${need.displayWhatIsNeeded}',
+                                style: textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.location_on_outlined,
+                                    size: 15,
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      '${need.area} · Posted by ${need.postedBy}',
+                                      style: textTheme.bodySmall,
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () =>
+                                        _openDetails(context, need),
+                                    icon: const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 16,
+                                    ),
+                                    label: const Text('View & help'),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Text(need.title, style: textTheme.titleMedium),
-                          const SizedBox(height: 6),
-                          Text(need.description, style: textTheme.bodyMedium),
-                          const SizedBox(height: AppSpacing.sm),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                size: 15,
-                                color: colors.onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  '${need.area} · Posted by ${need.postedBy}',
-                                  style: textTheme.bodySmall,
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () =>
-                                    needsProvider.toggleResolved(need.id),
-                                child: Text(
-                                  need.isOpen ? 'Mark fulfilled' : 'Reopen',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                     const SizedBox(height: AppSpacing.sm),
                   ],
