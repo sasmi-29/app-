@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/app_constants.dart';
 import 'providers/auth_provider.dart';
 import 'providers/events_provider.dart';
+import 'providers/resources_provider.dart';
 import 'providers/teams_provider.dart';
 import 'routes/app_destinations.dart';
 import 'screens/community/community_needs_screen.dart';
@@ -20,11 +21,13 @@ class TevoraApp extends StatefulWidget {
     this.authProvider,
     this.teamsProvider,
     this.eventsProvider,
+    this.resourcesProvider,
   });
 
   final AuthProvider? authProvider;
   final TeamsProvider? teamsProvider;
   final EventsProvider? eventsProvider;
+  final ResourcesProvider? resourcesProvider;
 
   @override
   State<TevoraApp> createState() => _TevoraAppState();
@@ -37,6 +40,8 @@ class _TevoraAppState extends State<TevoraApp> {
   late final bool _ownsTeamsProvider;
   late final EventsProvider _eventsProvider;
   late final bool _ownsEventsProvider;
+  late final ResourcesProvider _resourcesProvider;
+  late final bool _ownsResourcesProvider;
 
   int _selectedIndex = TevoraTab.discover.index;
   ThemeMode _themeMode = ThemeMode.system;
@@ -50,10 +55,13 @@ class _TevoraAppState extends State<TevoraApp> {
     _teamsProvider = widget.teamsProvider ?? TeamsProvider();
     _ownsEventsProvider = widget.eventsProvider == null;
     _eventsProvider = widget.eventsProvider ?? EventsProvider();
+    _ownsResourcesProvider = widget.resourcesProvider == null;
+    _resourcesProvider = widget.resourcesProvider ?? ResourcesProvider();
 
     _authProvider.loadSession();
     _teamsProvider.loadAll();
     _eventsProvider.loadAll();
+    _resourcesProvider.loadAll();
     _loadThemeMode();
   }
 
@@ -67,6 +75,9 @@ class _TevoraAppState extends State<TevoraApp> {
     }
     if (_ownsEventsProvider) {
       _eventsProvider.dispose();
+    }
+    if (_ownsResourcesProvider) {
+      _resourcesProvider.dispose();
     }
     super.dispose();
   }
@@ -111,11 +122,13 @@ class _TevoraAppState extends State<TevoraApp> {
           DiscoverScreen(
             teamsProvider: _teamsProvider,
             authProvider: _authProvider,
+            resourcesProvider: _resourcesProvider,
             onRequestSignIn: _goToProfile,
           ),
           TeamsScreen(
             teamsProvider: _teamsProvider,
             authProvider: _authProvider,
+            resourcesProvider: _resourcesProvider,
             onBrowseTeams: () => _selectTab(TevoraTab.discover.index),
             onRequestSignIn: _goToProfile,
           ),

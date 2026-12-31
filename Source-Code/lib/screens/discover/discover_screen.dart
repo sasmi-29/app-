@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/sport_team.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/resources_provider.dart';
 import '../../providers/teams_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
@@ -10,6 +11,7 @@ import '../../widgets/active_filters_bar.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/membership_requests_section.dart';
 import '../../widgets/team_card.dart';
+import '../../widgets/team_resources_section.dart';
 import '../teams/create_team_screen.dart';
 import '../teams/edit_team_screen.dart';
 import 'team_detail_page.dart';
@@ -19,11 +21,13 @@ class DiscoverScreen extends StatefulWidget {
     super.key,
     required this.teamsProvider,
     required this.authProvider,
+    this.resourcesProvider,
     this.onRequestSignIn,
   });
 
   final TeamsProvider teamsProvider;
   final AuthProvider authProvider;
+  final ResourcesProvider? resourcesProvider;
   final VoidCallback? onRequestSignIn;
 
   @override
@@ -57,6 +61,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         teamsProvider: widget.teamsProvider,
         authProvider: widget.authProvider,
       ),
+      resourcesSectionBuilder: widget.resourcesProvider == null
+          ? null
+          : (itemTeam) => TeamResourcesSection(
+                teamId: itemTeam.id,
+                resourcesProvider: widget.resourcesProvider!,
+                authProvider: widget.authProvider,
+              ),
     );
   }
 

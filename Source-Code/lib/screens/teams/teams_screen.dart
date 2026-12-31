@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/membership_request.dart';
 import '../../models/sport_team.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/resources_provider.dart';
 import '../../providers/teams_provider.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
@@ -12,6 +13,7 @@ import '../../widgets/section_header.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/surface_card.dart';
 import '../../widgets/team_card.dart';
+import '../../widgets/team_resources_section.dart';
 import '../discover/team_detail_page.dart';
 import 'create_team_screen.dart';
 import 'edit_team_screen.dart';
@@ -21,12 +23,14 @@ class TeamsScreen extends StatelessWidget {
     super.key,
     required this.teamsProvider,
     required this.authProvider,
+    this.resourcesProvider,
     this.onBrowseTeams,
     this.onRequestSignIn,
   });
 
   final TeamsProvider teamsProvider;
   final AuthProvider authProvider;
+  final ResourcesProvider? resourcesProvider;
   final VoidCallback? onBrowseTeams;
   final VoidCallback? onRequestSignIn;
 
@@ -48,6 +52,13 @@ class TeamsScreen extends StatelessWidget {
         teamsProvider: teamsProvider,
         authProvider: authProvider,
       ),
+      resourcesSectionBuilder: resourcesProvider == null
+          ? null
+          : (itemTeam) => TeamResourcesSection(
+                teamId: itemTeam.id,
+                resourcesProvider: resourcesProvider!,
+                authProvider: authProvider,
+              ),
     );
   }
 

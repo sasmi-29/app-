@@ -19,6 +19,7 @@ class TeamDetailPage extends StatelessWidget {
     this.onRequestSignIn,
     this.onEditTeam,
     this.organizerRequestsBuilder,
+    this.resourcesSectionBuilder,
   });
 
   final String teamId;
@@ -27,6 +28,7 @@ class TeamDetailPage extends StatelessWidget {
   final VoidCallback? onRequestSignIn;
   final void Function(SportTeam team)? onEditTeam;
   final Widget Function(SportTeam team)? organizerRequestsBuilder;
+  final Widget Function(SportTeam team)? resourcesSectionBuilder;
 
   static Future<void> open(
     BuildContext context, {
@@ -36,6 +38,7 @@ class TeamDetailPage extends StatelessWidget {
     VoidCallback? onRequestSignIn,
     void Function(SportTeam team)? onEditTeam,
     Widget Function(SportTeam team)? organizerRequestsBuilder,
+    Widget Function(SportTeam team)? resourcesSectionBuilder,
   }) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -46,6 +49,7 @@ class TeamDetailPage extends StatelessWidget {
           onRequestSignIn: onRequestSignIn,
           onEditTeam: onEditTeam,
           organizerRequestsBuilder: organizerRequestsBuilder,
+          resourcesSectionBuilder: resourcesSectionBuilder,
         ),
       ),
     );
@@ -343,6 +347,10 @@ class TeamDetailPage extends StatelessWidget {
                   if (isOrganizer && organizerRequestsBuilder != null) ...[
                     const SizedBox(height: AppSpacing.lg),
                     organizerRequestsBuilder!(team),
+                  ],
+                  if (resourcesSectionBuilder != null) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    resourcesSectionBuilder!(team),
                   ],
                 ],
               ),
