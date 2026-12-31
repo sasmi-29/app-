@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e1e807e] - 2026-12-31 12:21:13 IST
+
+- **Progression**: `ca718de` --> `ec79926` --> `e1e807e`
+- **Old Commit Hash**: `ca718de` (changelog commit: `ec79926`)
+- **New Commit Hash**: `e1e807e`
+- **Timestamp (IST)**: `2026-12-31 12:21:13 IST`
+- **Commit Message**: `feat(community): add help offers, progress updates, and follow state`
+
+### Progression Summary
+Upgraded CommunityNeedsProvider with offerHelp, withdrawHelp, and owner-guarded updateStatus/postProgressUpdate.
+Added followedNeedIds local persistence via toggleFollowNeed, isFollowing, and followedNeeds.
+Seeded a sample in-progress need with a helper offer and owner update.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [ca718de] - 2026-12-31 12:20:41 IST
 
 - **Progression**: `9114239` --> `81408ae` --> `ca718de`
