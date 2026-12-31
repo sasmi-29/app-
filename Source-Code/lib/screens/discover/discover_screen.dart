@@ -344,11 +344,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        Row(
-                          children: [
-                            Text('Skill level', style: textTheme.labelLarge),
-                            const Spacer(),
-                            TextButton.icon(
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              Text('Skill level', style: textTheme.labelLarge),
+                              TextButton.icon(
                               onPressed: () async {
                                 final userArea = widget
                                         .authProvider.currentUser?.neighbourhood
@@ -389,6 +394,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               label: const Text('Use my area'),
                             ),
                           ],
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Wrap(
