@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3ea7b32] - 2026-12-31 11:27:53 IST
+
+- **Progression**: `49523f9` --> `9c1ea8e` --> `3ea7b32`
+- **Old Commit Hash**: `49523f9` (changelog commit: `9c1ea8e`)
+- **New Commit Hash**: `3ea7b32`
+- **Timestamp (IST)**: `2026-12-31 11:27:53 IST`
+- **Commit Message**: `feat(auth): add user account model, validators, and auth exception`
+
+### Progression Summary
+Added AuthException for clear, field-aware authentication error messages.
+Added UserAccount model with JSON serialization and avatar initials helper.
+Added Validators for full name, neighbourhood, email, sign-in password, strong password, and password confirmation.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [49523f9] - 2026-12-31 11:27:25 IST
 
 - **Progression**: `970ceee` --> `d23eb58` --> `49523f9`
