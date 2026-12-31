@@ -5,6 +5,7 @@ import '../../providers/teams_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
+import '../../widgets/active_filters_bar.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/team_card.dart';
 import 'team_detail_sheet.dart';
@@ -145,7 +146,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               initialValue: provider.selectedLocation,
                               isExpanded: true,
                               decoration: const InputDecoration(
-                                labelText: 'Location',
+                                labelText: 'Neighbourhood',
                                 prefixIcon: Icon(Icons.location_on_outlined),
                               ),
                               items: [
@@ -248,11 +249,29 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             ),
                           ],
                         ),
+                        ActiveFiltersBar(
+                          searchQuery: provider.searchQuery,
+                          selectedSport: provider.selectedSport,
+                          selectedLocation: provider.selectedLocation,
+                          selectedSkillLevel: provider.selectedSkillLevel,
+                          onlyOpenTeams: provider.onlyOpenTeams,
+                          onClearSearch: () {
+                            _searchController.clear();
+                            provider.setSearchQuery('');
+                          },
+                          onClearSport: () => provider.setSport(null),
+                          onClearLocation: () => provider.setLocation(null),
+                          onClearSkillLevel: () => provider.setSkillLevel(null),
+                          onClearOpenOnly: () =>
+                              provider.setOnlyOpenTeams(false),
+                          onClearAll: _resetFilters,
+                        ),
                         const SizedBox(height: AppSpacing.md),
                         Row(
                           children: [
                             Text(
-                              '${teams.length} ${teams.length == 1 ? 'team' : 'teams'} found',
+                              '${teams.length} ${teams.length == 1 ? 'team' : 'teams'} found'
+                              '${provider.hasActiveFilters ? ' (${provider.activeFilterCount} active)' : ''}',
                               style: textTheme.titleSmall,
                             ),
                             const Spacer(),
@@ -261,7 +280,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 onPressed: _resetFilters,
                                 icon: const Icon(Icons.refresh_rounded,
                                     size: 18),
-                                label: const Text('Reset filters'),
+                                label: const Text('Clear filters'),
                               ),
                           ],
                         ),
