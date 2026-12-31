@@ -1,133 +1,207 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/team_event.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/events_provider.dart';
+import '../../providers/teams_provider.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
+import '../../widgets/empty_state_view.dart';
+import '../../widgets/event_card.dart';
 import '../../widgets/section_header.dart';
-import '../../widgets/status_badge.dart';
-import '../../widgets/surface_card.dart';
+import 'event_form_screen.dart';
 
 class ScheduleScreen extends StatelessWidget {
-  const ScheduleScreen({super.key});
+  const ScheduleScreen({
+    super.key,
+    required this.eventsProvider,
+    required this.teamsProvider,
+    required this.authProvider,
+    this.onRequestSignIn,
+  });
 
-  static const _upcoming = [
-    (
-      day: 'SAT',
-      date: '02',
-      title: 'Saturday Morning 5-a-Side',
-      location: 'Oakridge Community Pitch',
-      time: '08:00 AM – 09:30 AM',
-      tag: 'Open play',
-    ),
-    (
-      day: 'SUN',
-      date: '03',
-      title: 'Mixed Doubles Badminton',
-      location: 'Civic Sports Hall, Court 2',
-      time: '10:00 AM – 11:30 AM',
-      tag: 'Beginner friendly',
-    ),
-    (
-      day: 'TUE',
-      date: '05',
-      title: 'Riverside Social 5K Run',
-      location: 'Maple Bend Trailhead',
-      time: '06:30 PM – 07:30 PM',
-      tag: 'All levels',
-    ),
-  ];
+  final EventsProvider eventsProvider;
+  final TeamsProvider teamsProvider;
+  final AuthProvider authProvider;
+  final VoidCallback? onRequestSignIn;
+
+  Future<void> _handleRespond(
+    BuildContext context,
+    TeamEvent event,
+    AttendanceStatus status,
+  ) async {
+    final user = authProvider.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Please sign in to respond to events.'),
+          action: onRequestSignIn == null
+              ? null
+              : SnackBarAction(
+                  label: 'Sign in',
+                  onPressed: onRequestSignIn!,
+                ),
+        ),
+      );
+      return;
+    }
+
+    try {
+      await eventsProvider.respondToEvent(
+        eventId: event.id,
+        userId: user.id,
+        status: status,
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Marked "${status.label}" for ${event.title}.')),
+      );
+    } on StateError catch (err) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err.message)),
+      );
+    }
+  }
+
+  Future<void> _confirmCancel(
+    BuildContext context,
+    TeamEvent event,
+  ) async {
+    final user = authProvider.currentUser;
+    if (user == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancel this event?'),
+        content: Text(
+          '"${event.title}" will be marked as Cancelled and attendance responses will be closed.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Keep event'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Cancel event'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await eventsProvider.cancelEvent(
+        eventId: event.id,
+        actorUserId: user.id,
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Event marked as cancelled.')),
+      );
+    } on StateError catch (err) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err.message)),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return SafeArea(
-      child: ResponsiveContainer(
-        child: ListView(
-          padding: Responsive.pagePadding(context),
-          children: [
-            const SectionHeader(
-              title: 'Schedule',
-              subtitle: 'Upcoming neighbourhood practices and open sessions.',
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            for (final item in _upcoming) ...[
-              SurfaceCard(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: ListenableBuilder(
+        listenable:
+            Listenable.merge([eventsProvider, teamsProvider, authProvider]),
+        builder: (context, _) {
+          final user = authProvider.currentUser;
+          final events = eventsProvider.filteredEvents;
+
+          return ResponsiveContainer(
+            child: ListView(
+              padding: Responsive.pagePadding(context),
+              children: [
+                SectionHeader(
+                  title: 'Schedule',
+                  subtitle:
+                      'Upcoming team practices, games, and neighbourhood events.',
+                  trailing: FilledButton.icon(
+                    onPressed: () => EventFormScreen.openCreate(
+                      context,
+                      eventsProvider: eventsProvider,
+                      teamsProvider: teamsProvider,
+                      authProvider: authProvider,
+                      onRequestSignIn: onRequestSignIn,
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('New event'),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    Container(
-                      width: 58,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: colors.primaryContainer.withValues(alpha: 0.65),
-                        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            item.day,
-                            style: textTheme.labelMedium?.copyWith(
-                              color: colors.primary,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            item.date,
-                            style: textTheme.titleLarge?.copyWith(
-                              color: colors.primary,
-                            ),
-                          ),
-                        ],
+                    FilterChip(
+                      label: const Text('All'),
+                      selected: eventsProvider.selectedType == null,
+                      onSelected: (_) => eventsProvider.setSelectedType(null),
+                    ),
+                    ...EventType.values.map(
+                      (type) => FilterChip(
+                        avatar: Icon(type.icon, size: 16),
+                        label: Text(type.label),
+                        selected: eventsProvider.selectedType == type,
+                        onSelected: (_) => eventsProvider.setSelectedType(type),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(item.title, style: textTheme.titleMedium),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Icon(Icons.schedule_rounded,
-                                  size: 15, color: colors.onSurfaceVariant),
-                              const SizedBox(width: 5),
-                              Expanded(
-                                child: Text(item.time, style: textTheme.bodyMedium),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              Icon(Icons.location_on_outlined,
-                                  size: 15, color: colors.onSurfaceVariant),
-                              const SizedBox(width: 5),
-                              Expanded(
-                                child: Text(
-                                  item.location,
-                                  style: textTheme.bodyMedium,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          StatusBadge(
-                            label: item.tag,
-                            tone: BadgeTone.primary,
-                          ),
-                        ],
-                      ),
+                    FilterChip(
+                      label: const Text('Show cancelled'),
+                      selected: eventsProvider.showCancelled,
+                      onSelected: eventsProvider.setShowCancelled,
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-          ],
-        ),
+                const SizedBox(height: AppSpacing.lg),
+                if (events.isEmpty)
+                  const EmptyStateView(
+                    icon: Icons.event_outlined,
+                    title: 'No upcoming events',
+                    message:
+                        'Try changing the event filter or schedule a new practice, game, or community event.',
+                  )
+                else
+                  for (final event in events) ...[
+                    EventCard(
+                      event: event,
+                      summary: eventsProvider.attendanceSummary(event.id),
+                      userResponse:
+                          eventsProvider.userResponse(event.id, user?.id),
+                      canManage:
+                          eventsProvider.canManageEvent(event, user?.id),
+                      onRespond: (status) =>
+                          _handleRespond(context, event, status),
+                      onEdit: () => EventFormScreen.openEdit(
+                        context,
+                        event: event,
+                        eventsProvider: eventsProvider,
+                        teamsProvider: teamsProvider,
+                        authProvider: authProvider,
+                      ),
+                      onCancel: () => _confirmCancel(context, event),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }

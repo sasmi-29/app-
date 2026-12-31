@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app_constants.dart';
 import 'providers/auth_provider.dart';
+import 'providers/events_provider.dart';
 import 'providers/teams_provider.dart';
 import 'routes/app_destinations.dart';
 import 'screens/community/community_needs_screen.dart';
@@ -18,10 +19,12 @@ class TevoraApp extends StatefulWidget {
     super.key,
     this.authProvider,
     this.teamsProvider,
+    this.eventsProvider,
   });
 
   final AuthProvider? authProvider;
   final TeamsProvider? teamsProvider;
+  final EventsProvider? eventsProvider;
 
   @override
   State<TevoraApp> createState() => _TevoraAppState();
@@ -32,6 +35,8 @@ class _TevoraAppState extends State<TevoraApp> {
   late final bool _ownsAuthProvider;
   late final TeamsProvider _teamsProvider;
   late final bool _ownsTeamsProvider;
+  late final EventsProvider _eventsProvider;
+  late final bool _ownsEventsProvider;
 
   int _selectedIndex = TevoraTab.discover.index;
   ThemeMode _themeMode = ThemeMode.system;
@@ -43,9 +48,12 @@ class _TevoraAppState extends State<TevoraApp> {
     _authProvider = widget.authProvider ?? AuthProvider();
     _ownsTeamsProvider = widget.teamsProvider == null;
     _teamsProvider = widget.teamsProvider ?? TeamsProvider();
+    _ownsEventsProvider = widget.eventsProvider == null;
+    _eventsProvider = widget.eventsProvider ?? EventsProvider();
 
     _authProvider.loadSession();
     _teamsProvider.loadAll();
+    _eventsProvider.loadAll();
     _loadThemeMode();
   }
 
@@ -56,6 +64,9 @@ class _TevoraAppState extends State<TevoraApp> {
     }
     if (_ownsTeamsProvider) {
       _teamsProvider.dispose();
+    }
+    if (_ownsEventsProvider) {
+      _eventsProvider.dispose();
     }
     super.dispose();
   }
@@ -108,7 +119,12 @@ class _TevoraAppState extends State<TevoraApp> {
             onBrowseTeams: () => _selectTab(TevoraTab.discover.index),
             onRequestSignIn: _goToProfile,
           ),
-          const ScheduleScreen(),
+          ScheduleScreen(
+            eventsProvider: _eventsProvider,
+            teamsProvider: _teamsProvider,
+            authProvider: _authProvider,
+            onRequestSignIn: _goToProfile,
+          ),
           const CommunityNeedsScreen(),
           ProfileScreen(
             authProvider: _authProvider,
