@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [10ed59b] - 2026-12-31 12:25:12 IST
+
+- **Progression**: `d4b7e07` --> `b17bf86` --> `10ed59b`
+- **Old Commit Hash**: `d4b7e07` (changelog commit: `b17bf86`)
+- **New Commit Hash**: `10ed59b`
+- **Timestamp (IST)**: `2026-12-31 12:25:12 IST`
+- **Commit Message**: `feat(notifications): wire live notifications and alerts button in app`
+
+### Progression Summary
+Wired NotificationsProvider into TevoraApp, ProfileScreen, ScheduleScreen, and CommunityNeedsScreen.
+Connected event cancellations and community help/progress updates to live preference-gated notifications.
+Added Alerts button with unread count in DiscoverScreen banner.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [d4b7e07] - 2026-12-31 12:24:39 IST
 
 - **Progression**: `a0815d7` --> `7fdcb54` --> `d4b7e07`
