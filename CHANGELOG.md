@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8201a20] - 2026-12-31 12:23:40 IST
+
+- **Progression**: `6c4efce` --> `d48bf06` --> `8201a20`
+- **Old Commit Hash**: `6c4efce` (changelog commit: `d48bf06`)
+- **New Commit Hash**: `8201a20`
+- **Timestamp (IST)**: `2026-12-31 12:23:40 IST`
+- **Commit Message**: `feat(notifications): add AppNotification model and provider`
+
+### Progression Summary
+Added AppNotification, NotificationCategory, and NotificationPreferences models.
+Added NotificationsProvider backed by SharedPreferences with preference-gated notify(), markRead, markAllRead, clearAll, and unreadCount.
+Seeded welcoming initial notifications across team requests, event changes, and community updates.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [6c4efce] - 2026-12-31 12:23:05 IST
 
 - **Progression**: `cbeb231` --> `981aefb` --> `6c4efce`
