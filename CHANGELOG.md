@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e28725c] - 2026-12-31 11:46:56 IST
+
+- **Progression**: `af8ccfc` --> `8789e32` --> `e28725c`
+- **Old Commit Hash**: `af8ccfc` (changelog commit: `8789e32`)
+- **New Commit Hash**: `e28725c`
+- **Timestamp (IST)**: `2026-12-31 11:46:56 IST`
+- **Commit Message**: `feat(discover): add active filter pills and clear all filters bar`
+
+### Progression Summary
+Added ActiveFiltersBar showing dismissible chips for search, sport, neighbourhood, skill level, and open-spots filters.
+Added Clear all filters action and active filter count summary in DiscoverScreen.
+Renamed location selector label to Neighbourhood for clear alignment with resident browsing.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [af8ccfc] - 2026-12-31 11:46:34 IST
 
 - **Progression**: `245133b` --> `12e6829` --> `af8ccfc`
