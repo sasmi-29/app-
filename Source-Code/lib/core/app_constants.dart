@@ -10,5 +10,9 @@ abstract final class AppConstants {
   static const customTeamsKey = 'tevora_custom_teams_v1';
   static const teamOverridesKey = 'tevora_team_overrides_v1';
   static const membershipRequestsKey = 'tevora_membership_requests_v1';
+  static const eventsStorageKey = 'tevora_events_v1';
+  static const attendanceStorageKey = 'tevora_attendance_v1';
+  static const resourcesStorageKey = 'tevora_resources_v1';
+  static const communityNeedsStorageKey = 'tevora_community_needs_v1';
   static const themeModeKey = 'tevora_theme_mode_v1';
 }
