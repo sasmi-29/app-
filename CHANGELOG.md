@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3c0b371] - 2026-12-31 12:21:51 IST
+
+- **Progression**: `e1e807e` --> `6bb8dc0` --> `3c0b371`
+- **Old Commit Hash**: `e1e807e` (changelog commit: `6bb8dc0`)
+- **New Commit Hash**: `3c0b371`
+- **Timestamp (IST)**: `2026-12-31 12:21:51 IST`
+- **Commit Message**: `feat(community): add need details, offer help, and progress updates UI`
+
+### Progression Summary
+Built CommunityNeedDetailPage showing what is needed, who is helping, offer-help dialog, follow toggle, progress timeline, and owner update controls.
+Added optional what-is-needed summary and ownerId capture in PostNeedScreen.
+Upgraded CommunityNeedsScreen cards with status badges, helper counts, follow buttons, and tap-through navigation.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [e1e807e] - 2026-12-31 12:21:13 IST
 
 - **Progression**: `ca718de` --> `ec79926` --> `e1e807e`
