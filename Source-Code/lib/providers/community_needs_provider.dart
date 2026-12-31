@@ -16,8 +16,12 @@ class CommunityNeedsProvider extends ChangeNotifier {
   final List<CommunityNeed> _needs;
   final Set<String> _followedNeedIds = <String>{};
   NeedCategory? _selectedCategory;
+  bool _isLoading = false;
+  String? _loadError;
 
   NeedCategory? get selectedCategory => _selectedCategory;
+  bool get isLoading => _isLoading;
+  String? get loadError => _loadError;
 
   List<CommunityNeed> get allNeeds => List.unmodifiable(_needs);
 
@@ -108,6 +112,9 @@ class CommunityNeedsProvider extends ChangeNotifier {
   }
 
   Future<void> loadAll() async {
+    _isLoading = true;
+    _loadError = null;
+    notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(AppConstants.communityNeedsStorageKey);
@@ -126,9 +133,12 @@ class CommunityNeedsProvider extends ChangeNotifier {
       _followedNeedIds
         ..clear()
         ..addAll(followed);
-      notifyListeners();
     } catch (_) {
-      // Keep default seed needs when preferences cannot be read.
+      _loadError =
+          'Could not restore saved community needs. Showing default posts instead.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

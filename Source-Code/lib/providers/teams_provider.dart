@@ -27,6 +27,8 @@ class TeamsProvider extends ChangeNotifier {
   SkillLevel? _selectedSkillLevel;
   String? _selectedLocation;
   bool _onlyOpenTeams = false;
+  bool _isLoading = false;
+  String? _loadError;
 
   List<SportTeam> get allTeams => List.unmodifiable(_allTeams);
   List<MembershipRequest> get allRequests => List.unmodifiable(_requests);
@@ -35,6 +37,8 @@ class TeamsProvider extends ChangeNotifier {
   SkillLevel? get selectedSkillLevel => _selectedSkillLevel;
   String? get selectedLocation => _selectedLocation;
   bool get onlyOpenTeams => _onlyOpenTeams;
+  bool get isLoading => _isLoading;
+  String? get loadError => _loadError;
 
   int get activeFilterCount {
     var count = 0;
@@ -153,6 +157,9 @@ class TeamsProvider extends ChangeNotifier {
   }
 
   Future<void> loadAll() async {
+    _isLoading = true;
+    _loadError = null;
+    notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -199,9 +206,12 @@ class TeamsProvider extends ChangeNotifier {
       }
 
       _rebuildAllTeams();
-      notifyListeners();
     } catch (_) {
-      // Keep defaults when preferences are unavailable.
+      _loadError =
+          'Could not restore saved teams from this device. Showing default teams instead.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

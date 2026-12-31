@@ -10,6 +10,8 @@ import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/active_filters_bar.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/feedback_banner.dart';
+import '../../widgets/loading_state_view.dart';
 import '../../widgets/membership_requests_section.dart';
 import '../../widgets/team_card.dart';
 import '../../widgets/team_resources_section.dart';
@@ -104,6 +106,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         listenable: widget.teamsProvider,
         builder: (context, _) {
           final provider = widget.teamsProvider;
+          if (provider.isLoading && provider.allTeams.isEmpty) {
+            return const LoadingStateView(
+              title: 'Loading teams...',
+              message: 'Fetching neighbourhood sports teams on this device.',
+            );
+          }
           final teams = provider.filteredTeams;
           final locations = provider.availableLocations;
 
@@ -116,6 +124,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (provider.loadError != null) ...[
+                          FeedbackBanner(
+                            message: provider.loadError!,
+                            tone: FeedbackTone.warning,
+                            actionLabel: 'Retry',
+                            onAction: provider.loadAll,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(AppSpacing.xl),

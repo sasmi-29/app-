@@ -18,9 +18,13 @@ class NotificationsProvider extends ChangeNotifier {
   final List<AppNotification> _items;
   NotificationPreferences _preferences;
   NotificationCategory? _selectedCategory;
+  bool _isLoading = false;
+  String? _loadError;
 
   NotificationPreferences get preferences => _preferences;
   NotificationCategory? get selectedCategory => _selectedCategory;
+  bool get isLoading => _isLoading;
+  String? get loadError => _loadError;
 
   List<AppNotification> get allNotifications => List.unmodifiable(_items);
 
@@ -69,6 +73,9 @@ class NotificationsProvider extends ChangeNotifier {
   }
 
   Future<void> loadAll() async {
+    _isLoading = true;
+    _loadError = null;
+    notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
       final rawItems = prefs.getString(AppConstants.notificationsStorageKey);
@@ -89,9 +96,12 @@ class NotificationsProvider extends ChangeNotifier {
           jsonDecode(rawPrefs) as Map<String, dynamic>,
         );
       }
-      notifyListeners();
     } catch (_) {
-      // Keep defaults when preferences are unavailable.
+      _loadError =
+          'Could not load saved notifications. Showing default alerts instead.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

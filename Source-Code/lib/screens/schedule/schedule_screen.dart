@@ -8,6 +8,8 @@ import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/event_card.dart';
+import '../../widgets/feedback_banner.dart';
+import '../../widgets/loading_state_view.dart';
 import '../../widgets/section_header.dart';
 import 'event_form_screen.dart';
 
@@ -127,6 +129,12 @@ class ScheduleScreen extends StatelessWidget {
             Listenable.merge([eventsProvider, teamsProvider, authProvider]),
         builder: (context, _) {
           final user = authProvider.currentUser;
+          if (eventsProvider.isLoading && eventsProvider.allEvents.isEmpty) {
+            return const LoadingStateView(
+              title: 'Loading schedule...',
+              message: 'Getting upcoming practices, games, and events ready.',
+            );
+          }
           final events = eventsProvider.filteredEvents;
 
           return ResponsiveContainer(
@@ -150,6 +158,15 @@ class ScheduleScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (eventsProvider.loadError != null) ...[
+                  FeedbackBanner(
+                    message: eventsProvider.loadError!,
+                    tone: FeedbackTone.warning,
+                    actionLabel: 'Retry',
+                    onAction: eventsProvider.loadAll,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,

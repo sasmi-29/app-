@@ -6,6 +6,8 @@ import '../../providers/community_needs_provider.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/feedback_banner.dart';
+import '../../widgets/loading_state_view.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/surface_card.dart';
@@ -56,6 +58,12 @@ class CommunityNeedsScreen extends StatelessWidget {
       child: ListenableBuilder(
         listenable: needsProvider,
         builder: (context, _) {
+          if (needsProvider.isLoading && needsProvider.allNeeds.isEmpty) {
+            return const LoadingStateView(
+              title: 'Loading community needs...',
+              message: 'Checking local requests and offers to help.',
+            );
+          }
           final needs = needsProvider.filteredNeeds;
 
           return ResponsiveContainer(
@@ -77,6 +85,15 @@ class CommunityNeedsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (needsProvider.loadError != null) ...[
+                  FeedbackBanner(
+                    message: needsProvider.loadError!,
+                    tone: FeedbackTone.warning,
+                    actionLabel: 'Retry',
+                    onAction: needsProvider.loadAll,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,

@@ -28,9 +28,13 @@ class EventsProvider extends ChangeNotifier {
 
   EventType? _selectedType;
   bool _showCancelled = true;
+  bool _isLoading = false;
+  String? _loadError;
 
   EventType? get selectedType => _selectedType;
   bool get showCancelled => _showCancelled;
+  bool get isLoading => _isLoading;
+  String? get loadError => _loadError;
 
   List<TeamEvent> get allEvents {
     final sorted = List<TeamEvent>.from(_events)
@@ -104,6 +108,9 @@ class EventsProvider extends ChangeNotifier {
   }
 
   Future<void> loadAll() async {
+    _isLoading = true;
+    _loadError = null;
+    notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
       final rawEvents = prefs.getString(AppConstants.eventsStorageKey);
@@ -134,9 +141,12 @@ class EventsProvider extends ChangeNotifier {
         });
       }
 
-      notifyListeners();
     } catch (_) {
-      // Keep seed data when preferences are unavailable.
+      _loadError =
+          'Could not load saved schedule updates. Showing default events instead.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

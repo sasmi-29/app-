@@ -8,6 +8,8 @@ import '../../providers/teams_provider.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/feedback_banner.dart';
+import '../../widgets/loading_state_view.dart';
 import '../../widgets/membership_requests_section.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/status_badge.dart';
@@ -80,6 +82,12 @@ class TeamsScreen extends StatelessWidget {
         listenable: Listenable.merge([teamsProvider, authProvider]),
         builder: (context, _) {
           final user = authProvider.currentUser;
+          if (teamsProvider.isLoading && teamsProvider.allTeams.isEmpty) {
+            return const LoadingStateView(
+              title: 'Loading your teams...',
+              message: 'Restoring saved squads and membership requests.',
+            );
+          }
           final joined = teamsProvider.joinedTeams;
           final organized = teamsProvider.teamsOrganizedBy(user?.id);
           final pendingForOrganizer =
@@ -106,6 +114,15 @@ class TeamsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
+                if (teamsProvider.loadError != null) ...[
+                  FeedbackBanner(
+                    message: teamsProvider.loadError!,
+                    tone: FeedbackTone.warning,
+                    actionLabel: 'Retry',
+                    onAction: teamsProvider.loadAll,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 if (isEmptyAll)
                   EmptyStateView(
                     icon: Icons.groups_outlined,

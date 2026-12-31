@@ -5,6 +5,8 @@ import '../../providers/notifications_provider.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/feedback_banner.dart';
+import '../../widgets/loading_state_view.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/surface_card.dart';
 
@@ -141,11 +143,26 @@ class NotificationsScreen extends StatelessWidget {
             ],
           ),
           body: SafeArea(
-            child: ResponsiveContainer(
+            child: notificationsProvider.isLoading &&
+                    notificationsProvider.allNotifications.isEmpty
+                ? const LoadingStateView(
+                    title: 'Loading notifications...',
+                    message: 'Checking your latest alerts and preferences.',
+                  )
+                : ResponsiveContainer(
               maxWidth: 780,
               child: ListView(
                 padding: Responsive.pagePadding(context),
                 children: [
+                  if (notificationsProvider.loadError != null) ...[
+                    FeedbackBanner(
+                      message: notificationsProvider.loadError!,
+                      tone: FeedbackTone.warning,
+                      actionLabel: 'Retry',
+                      onAction: notificationsProvider.loadAll,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
