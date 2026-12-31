@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [db34bcc] - 2026-12-31 12:05:22 IST
+
+- **Progression**: `a025791` --> `2535d7f` --> `db34bcc`
+- **Old Commit Hash**: `a025791` (changelog commit: `2535d7f`)
+- **New Commit Hash**: `db34bcc`
+- **Timestamp (IST)**: `2026-12-31 12:05:22 IST`
+- **Commit Message**: `feat(schedule): wire events, filters, RSVP, and cancellation into app`
+
+### Progression Summary
+Upgraded ScheduleScreen with event type filter chips, cancelled toggle, New event action, and live RSVP responses.
+Wired organizer edit and cancel-with-confirmation dialogs directly into ScheduleScreen.
+Connected EventsProvider persistence inside TevoraApp.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [a025791] - 2026-12-31 12:04:47 IST
 
 - **Progression**: `7cd4ce7` --> `818bf38` --> `a025791`
