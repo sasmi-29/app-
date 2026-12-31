@@ -4,6 +4,24 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0a8d8bf] - 2026-12-31 13:04:54 IST
+
+- **Progression**: `9e02f63` --> `fb63e8e` --> `0a8d8bf`
+- **Old Commit Hash**: `9e02f63` (changelog commit: `fb63e8e`)
+- **New Commit Hash**: `0a8d8bf`
+- **Timestamp (IST)**: `2026-12-31 13:04:54 IST`
+- **Commit Message**: `docs(readme): convert README.md to UTF-8 for GitHub rendering`
+
+### Progression Summary
+Converted README.md from legacy UTF-16 LE BOM to UTF-8 (no BOM) so GitHub renders Markdown cleanly instead of treating it as binary.
+Updated progression commit count in README.md to reflect 56 checkpoints (112 progression commits).
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [9e02f63] - 2026-12-31 13:03:24 IST
 
 - **Progression**: `bf6bc1e` --> `8ccdf17` --> `9e02f63`
