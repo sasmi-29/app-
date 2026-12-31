@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8687b98] - 2026-12-31 11:29:36 IST
+
+- **Progression**: `19879f8` --> `214ee61` --> `8687b98`
+- **Old Commit Hash**: `19879f8` (changelog commit: `214ee61`)
+- **New Commit Hash**: `8687b98`
+- **Timestamp (IST)**: `2026-12-31 11:29:36 IST`
+- **Commit Message**: `feat(auth): add sign-out screen, profile access, and theme switcher`
+
+### Progression Summary
+Added dedicated SignOutScreen confirming session sign-out with clear error handling.
+Built ProfileScreen supporting guest access, signed-in resident summary, and System/Light/Dark appearance switcher.
+Wired AuthProvider session restore and persistent theme preference into TevoraApp.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [19879f8] - 2026-12-31 11:29:08 IST
 
 - **Progression**: `40a6240` --> `f8ae311` --> `19879f8`
