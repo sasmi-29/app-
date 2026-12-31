@@ -5,6 +5,7 @@ import '../../models/sport_team.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/teams_provider.dart';
 import '../../theme/app_spacing.dart';
+import '../../utils/privacy_guard.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/surface_card.dart';
@@ -302,9 +303,16 @@ class TeamDetailPage extends StatelessWidget {
                         _DetailTile(
                           icon: Icons.person_outline_rounded,
                           title: 'Organizer',
-                          value: team.organizerEmail == null
-                              ? team.captainName
-                              : '${team.captainName}\n${team.organizerEmail}',
+                          value: (team.organizerEmail != null &&
+                                  PrivacyGuard.canViewOrganizerEmail(
+                                    team: team,
+                                    viewerUserId: user?.id,
+                                    viewerRequest: request,
+                                  ))
+                              ? '${team.captainName}\n${team.organizerEmail}'
+                              : (team.organizerEmail == null
+                                  ? team.captainName
+                                  : '${team.captainName}\nContact hidden until approved'),
                         ),
                         _DetailTile(
                           icon: Icons.groups_outlined,

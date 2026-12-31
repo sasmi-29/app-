@@ -7,6 +7,7 @@ import '../../providers/resources_provider.dart';
 import '../../providers/teams_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
+import '../../utils/privacy_guard.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/active_filters_bar.dart';
 import '../../widgets/empty_state_view.dart';
@@ -343,7 +344,52 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        Text('Skill level', style: textTheme.labelLarge),
+                        Row(
+                          children: [
+                            Text('Skill level', style: textTheme.labelLarge),
+                            const Spacer(),
+                            TextButton.icon(
+                              onPressed: () async {
+                                final userArea = widget
+                                        .authProvider.currentUser?.neighbourhood
+                                        .trim() ??
+                                    '';
+                                if (userArea.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Sign in and add your neighbourhood on Profile to filter to your area.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                final allowed =
+                                    await PrivacyGuard.confirmUseNeighbourhood(
+                                  context,
+                                  neighbourhood: userArea,
+                                );
+                                if (!allowed || !context.mounted) return;
+                                final matched = locations
+                                    .where((l) =>
+                                        l.toLowerCase() ==
+                                        userArea.toLowerCase())
+                                    .firstOrNull;
+                                if (matched != null) {
+                                  provider.setLocation(matched);
+                                } else {
+                                  _searchController.text = userArea;
+                                  provider.setSearchQuery(userArea);
+                                }
+                              },
+                              icon: const Icon(
+                                Icons.my_location_rounded,
+                                size: 16,
+                              ),
+                              label: const Text('Use my area'),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: AppSpacing.xs),
                         Wrap(
                           spacing: 8,

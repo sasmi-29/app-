@@ -545,6 +545,31 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.shield_outlined, color: colors.primary),
+                          const SizedBox(width: AppSpacing.xs),
+                          Text(
+                            'Privacy & permissions',
+                            style: textTheme.titleMedium,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '• Organizer and applicant email addresses are hidden from unauthorized users.\n'
+                        '• Location is optional and only applied when you explicitly tap "Use my area".\n'
+                        '• Account passwords are stored locally using salted SHA-256 hashes.',
+                        style: textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           );
