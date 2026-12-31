@@ -221,7 +221,7 @@ class TeamsScreen extends StatelessWidget {
                             crossAxisCount: cols,
                             crossAxisSpacing: 14,
                             mainAxisSpacing: 14,
-                            mainAxisExtent: 282,
+                            mainAxisExtent: 296,
                           ),
                           itemCount: joined.length,
                           itemBuilder: (context, index) {

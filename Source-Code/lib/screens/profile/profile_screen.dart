@@ -107,10 +107,10 @@ class ProfileScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final listenables = <Listenable>[
       authProvider,
-      if (teamsProvider != null) teamsProvider!,
-      if (eventsProvider != null) eventsProvider!,
-      if (needsProvider != null) needsProvider!,
-      if (notificationsProvider != null) notificationsProvider!,
+      ?teamsProvider,
+      ?eventsProvider,
+      ?needsProvider,
+      ?notificationsProvider,
     ];
 
     return SafeArea(

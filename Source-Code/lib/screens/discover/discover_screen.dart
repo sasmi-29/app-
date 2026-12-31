@@ -428,7 +428,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             crossAxisCount: cols,
                             crossAxisSpacing: 14,
                             mainAxisSpacing: 14,
-                            mainAxisExtent: 282,
+                            mainAxisExtent: 296,
                           ),
                           itemCount: teams.length,
                           itemBuilder: (context, index) {

@@ -40,13 +40,14 @@ class NotificationsScreen extends StatelessWidget {
   void _openPreferences(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => SafeArea(
         child: ListenableBuilder(
           listenable: notificationsProvider,
           builder: (sheetContext, _) {
             final prefs = notificationsProvider.preferences;
-            return Padding(
+            return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
