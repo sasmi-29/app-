@@ -17,7 +17,8 @@ abstract final class AppColors {
   static const lightSurfaceMuted = Color(0xFFEEF3F2);
   static const lightBorder = Color(0xFFD8E2DF);
   static const lightTextPrimary = Color(0xFF102421);
-  static const lightTextSecondary = Color(0xFF4A635E);
+  // Darkened for strong WCAG AA+ contrast against white & soft mint surfaces.
+  static const lightTextSecondary = Color(0xFF3A524D);
 
   // Neutral dark surfaces.
   static const darkBackground = Color(0xFF0D1514);
@@ -25,15 +26,16 @@ abstract final class AppColors {
   static const darkSurfaceMuted = Color(0xFF1C2B28);
   static const darkBorder = Color(0xFF2B3F3B);
   static const darkTextPrimary = Color(0xFFEAF3F1);
-  static const darkTextSecondary = Color(0xFFA0B6B1);
+  // Brightened for legible contrast on dark teal surfaces.
+  static const darkTextSecondary = Color(0xFFB8CCC7);
 
   // Semantic status tones.
   static const success = Color(0xFF15803D);
   static const successSoft = Color(0xFFDCFCE7);
-  static const warning = Color(0xFFB45309);
+  static const warning = Color(0xFF92400E);
   static const warningSoft = Color(0xFFFEF3C7);
-  static const info = Color(0xFF0369A1);
+  static const info = Color(0xFF075985);
   static const infoSoft = Color(0xFFE0F2FE);
-  static const error = Color(0xFFBE123C);
+  static const error = Color(0xFF9F1239);
   static const errorSoft = Color(0xFFFFE4E6);
 }

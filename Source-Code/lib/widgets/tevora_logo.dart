@@ -36,9 +36,17 @@ class TevoraLogo extends StatelessWidget {
       ),
     );
 
-    if (compact) return mark;
+    if (compact) {
+      return Semantics(
+        label: '${AppConstants.appName} neighbourhood sports hub',
+        image: true,
+        child: mark,
+      );
+    }
 
-    return Row(
+    return Semantics(
+      label: '${AppConstants.appName} neighbourhood sports hub',
+      child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         mark,
@@ -62,6 +70,7 @@ class TevoraLogo extends StatelessWidget {
           ],
         ),
       ],
+      ),
     );
   }
 }

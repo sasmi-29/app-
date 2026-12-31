@@ -37,9 +37,13 @@ class TeamCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return SurfaceCard(
-      onTap: onTap,
-      child: Column(
+    return Semantics(
+      container: true,
+      label:
+          '${team.name}, ${team.sport.label}, ${team.skillLevel.label}, ${team.location}, ${team.neighbourhood}',
+      child: SurfaceCard(
+        onTap: onTap,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -185,6 +189,7 @@ class TeamCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }

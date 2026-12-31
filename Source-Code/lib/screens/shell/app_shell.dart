@@ -26,31 +26,38 @@ class AppShell extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final divider = Theme.of(context).dividerColor;
 
-    final body = IndexedStack(
-      index: selectedIndex,
-      children: pages,
+    final body = FocusTraversalGroup(
+      child: IndexedStack(
+        index: selectedIndex,
+        children: pages,
+      ),
     );
 
     if (isPhone) {
       return Scaffold(
         body: body,
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: divider)),
-          ),
-          child: NavigationBar(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: onDestinationSelected,
-            destinations: AppDestinations.items
-                .map(
-                  (dest) => NavigationDestination(
-                    icon: Icon(dest.icon),
-                    selectedIcon: Icon(dest.selectedIcon),
-                    label: dest.shortLabel,
-                    tooltip: dest.tooltip,
-                  ),
-                )
-                .toList(),
+        bottomNavigationBar: FocusTraversalGroup(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: divider)),
+            ),
+            child: Semantics(
+              label: 'Primary navigation',
+              child: NavigationBar(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: onDestinationSelected,
+                destinations: AppDestinations.items
+                    .map(
+                      (dest) => NavigationDestination(
+                        icon: Icon(dest.icon),
+                        selectedIcon: Icon(dest.selectedIcon),
+                        label: dest.shortLabel,
+                        tooltip: dest.tooltip,
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
           ),
         ),
       );
@@ -59,12 +66,15 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: Row(
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              border: Border(right: BorderSide(color: divider)),
-            ),
-            child: NavigationRail(
+          FocusTraversalGroup(
+            child: Container(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border(right: BorderSide(color: divider)),
+              ),
+              child: Semantics(
+                label: 'Primary navigation',
+                child: NavigationRail(
               extended: isDesktop,
               minExtendedWidth: 236,
               selectedIndex: selectedIndex,
@@ -111,6 +121,8 @@ class AppShell extends StatelessWidget {
                     ),
                   )
                   .toList(),
+                ),
+              ),
             ),
           ),
           Expanded(child: body),

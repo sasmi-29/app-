@@ -18,9 +18,13 @@ class AttendanceSummaryBar extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final total = summary.total;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    return Semantics(
+      container: true,
+      label:
+          'Attendance summary: ${summary.going} going, ${summary.maybe} maybe, ${summary.cantAttend} can\'t attend',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
         Wrap(
           spacing: 12,
           runSpacing: 6,
@@ -80,6 +84,7 @@ class AttendanceSummaryBar extends StatelessWidget {
             ),
           ),
       ],
+      ),
     );
   }
 }
