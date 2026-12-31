@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app_constants.dart';
+import 'providers/auth_provider.dart';
 import 'routes/app_destinations.dart';
 import 'screens/community/community_needs_screen.dart';
+import 'screens/profile/profile_screen.dart';
 import 'screens/schedule/schedule_screen.dart';
 import 'screens/shell/app_shell.dart';
 import 'screens/teams/teams_screen.dart';
@@ -10,14 +13,60 @@ import 'theme/app_theme.dart';
 import 'widgets/empty_state_view.dart';
 
 class TevoraApp extends StatefulWidget {
-  const TevoraApp({super.key});
+  const TevoraApp({super.key, this.authProvider});
+
+  final AuthProvider? authProvider;
 
   @override
   State<TevoraApp> createState() => _TevoraAppState();
 }
 
 class _TevoraAppState extends State<TevoraApp> {
+  late final AuthProvider _authProvider;
+  late final bool _ownsAuthProvider;
   int _selectedIndex = TevoraTab.discover.index;
+  ThemeMode _themeMode = ThemeMode.system;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsAuthProvider = widget.authProvider == null;
+    _authProvider = widget.authProvider ?? AuthProvider();
+    _authProvider.loadSession();
+    _loadThemeMode();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsAuthProvider) {
+      _authProvider.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _loadThemeMode() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(AppConstants.themeModeKey);
+      if (!mounted || saved == null) return;
+      final mode = ThemeMode.values.where((m) => m.name == saved).firstOrNull;
+      if (mode != null) {
+        setState(() => _themeMode = mode);
+      }
+    } catch (_) {
+      // Keep system default when preferences are unavailable.
+    }
+  }
+
+  Future<void> _setThemeMode(ThemeMode mode) async {
+    setState(() => _themeMode = mode);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(AppConstants.themeModeKey, mode.name);
+    } catch (_) {
+      // Ignore persistence errors in restricted environments.
+    }
+  }
 
   void _selectTab(int index) {
     if (_selectedIndex == index) return;
@@ -37,12 +86,10 @@ class _TevoraAppState extends State<TevoraApp> {
       TeamsScreen(onBrowseTeams: () => _selectTab(TevoraTab.discover.index)),
       const ScheduleScreen(),
       const CommunityNeedsScreen(),
-      const SafeArea(
-        child: EmptyStateView(
-          icon: Icons.person_rounded,
-          title: 'Your Profile',
-          message: 'Sign-in, sign-up, and account settings are coming next.',
-        ),
+      ProfileScreen(
+        authProvider: _authProvider,
+        themeMode: _themeMode,
+        onThemeModeChanged: _setThemeMode,
       ),
     ];
 
@@ -51,7 +98,7 @@ class _TevoraAppState extends State<TevoraApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: _themeMode,
       home: AppShell(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _selectTab,
