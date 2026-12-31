@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a0815d7] - 2026-12-31 12:24:06 IST
+
+- **Progression**: `8201a20` --> `fc07e56` --> `a0815d7`
+- **Old Commit Hash**: `8201a20` (changelog commit: `fc07e56`)
+- **New Commit Hash**: `a0815d7`
+- **Timestamp (IST)**: `2026-12-31 12:24:06 IST`
+- **Commit Message**: `feat(notifications): add NotificationsScreen and preferences sheet`
+
+### Progression Summary
+Built NotificationsScreen with unread count, category filters, mark-as-read/mark-all-read, and clear-all.
+Added modal Notification preferences sheet allowing users to toggle Team requests, Event changes, and Community updates.
+Displayed clear unread indicators and category badges on each notification card.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [8201a20] - 2026-12-31 12:23:40 IST
 
 - **Progression**: `6c4efce` --> `d48bf06` --> `8201a20`
