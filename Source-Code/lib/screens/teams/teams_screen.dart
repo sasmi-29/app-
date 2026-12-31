@@ -229,6 +229,9 @@ class TeamsScreen extends StatelessWidget {
                             return TeamCard(
                               team: team,
                               isJoined: true,
+                              isSaved: teamsProvider.isSaved(team.id),
+                              onToggleSave: () =>
+                                  teamsProvider.toggleSaveTeam(team.id),
                               onToggleJoin: () =>
                                   teamsProvider.toggleJoin(team.id),
                               onTap: () => _openTeamDetails(context, team),

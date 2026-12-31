@@ -393,6 +393,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             return TeamCard(
                               team: team,
                               isJoined: joined,
+                              isSaved: provider.isSaved(team.id),
+                              onToggleSave: () =>
+                                  provider.toggleSaveTeam(team.id),
                               onToggleJoin: () =>
                                   _handleToggleJoin(context, team),
                               onTap: () => _openTeamDetails(context, team),

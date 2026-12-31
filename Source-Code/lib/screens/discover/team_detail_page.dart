@@ -175,11 +175,22 @@ class TeamDetailPage extends StatelessWidget {
         final user = authProvider.currentUser;
         final isOrganizer = teamsProvider.canEditTeam(team, user?.id);
         final request = teamsProvider.userRequestForTeam(team.id, user?.id);
+        final isSaved = teamsProvider.isSaved(team.id);
 
         return Scaffold(
           appBar: AppBar(
             title: Text(team.name, overflow: TextOverflow.ellipsis),
             actions: [
+              IconButton(
+                onPressed: () => teamsProvider.toggleSaveTeam(team.id),
+                tooltip: isSaved ? 'Remove saved team' : 'Save team',
+                icon: Icon(
+                  isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: isSaved ? colors.primary : null,
+                ),
+              ),
               if (isOrganizer && onEditTeam != null)
                 TextButton.icon(
                   onPressed: () => onEditTeam!(team),

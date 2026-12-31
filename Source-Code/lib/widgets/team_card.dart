@@ -12,12 +12,16 @@ class TeamCard extends StatelessWidget {
     required this.isJoined,
     required this.onTap,
     required this.onToggleJoin,
+    this.isSaved = false,
+    this.onToggleSave,
   });
 
   final SportTeam team;
   final bool isJoined;
   final VoidCallback onTap;
   final VoidCallback onToggleJoin;
+  final bool isSaved;
+  final VoidCallback? onToggleSave;
 
   static BadgeTone skillTone(SkillLevel level) {
     return switch (level) {
@@ -75,6 +79,18 @@ class TeamCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onToggleSave != null)
+                IconButton(
+                  onPressed: onToggleSave,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: isSaved ? 'Remove saved team' : 'Save team',
+                  icon: Icon(
+                    isSaved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    color: isSaved ? colors.primary : colors.onSurfaceVariant,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -145,8 +161,10 @@ class TeamCard extends StatelessWidget {
                 child: isJoined
                     ? OutlinedButton.icon(
                         onPressed: onToggleJoin,
-                        icon: const Icon(Icons.check_circle_outline_rounded,
-                            size: 18),
+                        icon: const Icon(
+                          Icons.check_circle_outline_rounded,
+                          size: 18,
+                        ),
                         label: const Text('Joined'),
                       )
                     : FilledButton.icon(

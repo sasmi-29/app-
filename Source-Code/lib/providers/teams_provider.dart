@@ -19,6 +19,7 @@ class TeamsProvider extends ChangeNotifier {
   final List<SportTeam> _customTeams = <SportTeam>[];
   final Map<String, SportTeam> _teamOverrides = <String, SportTeam>{};
   final Set<String> _joinedTeamIds = <String>{};
+  final Set<String> _savedTeamIds = <String>{};
   final List<MembershipRequest> _requests = <MembershipRequest>[];
 
   String _searchQuery = '';
@@ -90,6 +91,9 @@ class TeamsProvider extends ChangeNotifier {
   List<SportTeam> get joinedTeams =>
       _allTeams.where((team) => _joinedTeamIds.contains(team.id)).toList();
 
+  List<SportTeam> get savedTeams =>
+      _allTeams.where((team) => _savedTeamIds.contains(team.id)).toList();
+
   List<SportTeam> teamsOrganizedBy(String? userId) {
     if (userId == null || userId.isEmpty) return const [];
     return _allTeams.where((team) => team.isOrganizedBy(userId)).toList();
@@ -97,7 +101,11 @@ class TeamsProvider extends ChangeNotifier {
 
   int get joinedCount => _joinedTeamIds.length;
 
+  int get savedCount => _savedTeamIds.length;
+
   bool isJoined(String teamId) => _joinedTeamIds.contains(teamId);
+
+  bool isSaved(String teamId) => _savedTeamIds.contains(teamId);
 
   bool canEditTeam(SportTeam team, String? userId) =>
       team.isOrganizedBy(userId);
@@ -153,6 +161,12 @@ class TeamsProvider extends ChangeNotifier {
         ..clear()
         ..addAll(savedJoined);
 
+      final savedBookmarks =
+          prefs.getStringList(AppConstants.savedTeamsKey) ?? [];
+      _savedTeamIds
+        ..clear()
+        ..addAll(savedBookmarks);
+
       final customRaw = prefs.getString(AppConstants.customTeamsKey);
       _customTeams.clear();
       if (customRaw != null && customRaw.isNotEmpty) {
@@ -201,6 +215,26 @@ class TeamsProvider extends ChangeNotifier {
         _joinedTeamIds.toList(),
       );
     } catch (_) {}
+  }
+
+  Future<void> _persistSaved() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        AppConstants.savedTeamsKey,
+        _savedTeamIds.toList(),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> toggleSaveTeam(String teamId) async {
+    if (_savedTeamIds.contains(teamId)) {
+      _savedTeamIds.remove(teamId);
+    } else {
+      _savedTeamIds.add(teamId);
+    }
+    notifyListeners();
+    await _persistSaved();
   }
 
   Future<void> _persistTeams() async {
