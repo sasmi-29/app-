@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b5b4e92] - 2026-12-31 11:30:25 IST
+
+- **Progression**: `760db92` --> `bc1af3f` --> `b5b4e92`
+- **Old Commit Hash**: `760db92` (changelog commit: `bc1af3f`)
+- **New Commit Hash**: `b5b4e92`
+- **Timestamp (IST)**: `2026-12-31 11:30:25 IST`
+- **Commit Message**: `feat(discover): implement TeamsProvider filtering and local joins`
+
+### Progression Summary
+Added TeamsProvider (ChangeNotifier) supporting search, sport, skill level, location, and open-spots filters.
+Persisted joined team IDs locally in SharedPreferences so selections survive restarts.
+Exposed clearFilters, availableLocations, filteredTeams, and joinedTeams getters.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [760db92] - 2026-12-31 11:29:59 IST
 
 - **Progression**: `8687b98` --> `ab3a033` --> `760db92`
