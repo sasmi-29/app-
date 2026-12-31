@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6dc9797] - 2026-12-31 11:28:26 IST
+
+- **Progression**: `3ea7b32` --> `6d1a9ea` --> `6dc9797`
+- **Old Commit Hash**: `3ea7b32` (changelog commit: `6d1a9ea`)
+- **New Commit Hash**: `6dc9797`
+- **Timestamp (IST)**: `2026-12-31 11:28:26 IST`
+- **Commit Message**: `feat(auth): implement local auth service, hasher, and provider`
+
+### Progression Summary
+Added pure-Dart salted SHA-256 PasswordHasher with constant-time verification.
+Added offline-first AuthService backed by SharedPreferences for sign-up, sign-in, session restore, and sign-out.
+Added AuthProvider (ChangeNotifier) exposing busy state, session state, and friendly error messages.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [3ea7b32] - 2026-12-31 11:27:53 IST
 
 - **Progression**: `49523f9` --> `9c1ea8e` --> `3ea7b32`
