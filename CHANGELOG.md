@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bf6bc1e] - 2026-12-31 12:53:00 IST
+
+- **Progression**: `d1e5ea0` --> `a4bcb38` --> `bf6bc1e`
+- **Old Commit Hash**: `d1e5ea0` (changelog commit: `a4bcb38`)
+- **New Commit Hash**: `bf6bc1e`
+- **Timestamp (IST)**: `2026-12-31 12:53:00 IST`
+- **Commit Message**: `test(core): add key feature and privacy tests, fix narrow-phone wrap`
+
+### Progression Summary
+Added key_features_test.dart covering team discovery, creation, membership requests, event responses, community needs, privacy guards, and UI state widgets.
+Fixed a 4.2px horizontal overflow on narrow phones (390px) by wrapping the Skill level / Use my area row in DiscoverScreen.
+Verified flutter analyze (0 issues) and flutter test (35/35 passed).
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [d1e5ea0] - 2026-12-31 12:49:54 IST
 
 - **Progression**: `5a7cba1` --> `076dc99` --> `d1e5ea0`
