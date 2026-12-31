@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [93966ce] - 2026-12-31 14:32:23 IST
+
+- **Progression**: `0a8d8bf` --> `b6dae0a` --> `93966ce`
+- **Old Commit Hash**: `0a8d8bf` (changelog commit: `b6dae0a`)
+- **New Commit Hash**: `93966ce`
+- **Timestamp (IST)**: `2026-12-31 14:32:23 IST`
+- **Commit Message**: `docs(release): record verified Android APK and AAB builds in README`
+
+### Progression Summary
+Built and verified Android release APK (apk/tevora-1.0.0.apk, 50.3 MB) and App Bundle (apk/tevora-1.0.0.aab, 49.8 MB).
+Kept both large release binaries gitignored per repository policy.
+Updated README.md verification table and progression commit count (57 checkpoints, 114 progression commits).
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [0a8d8bf] - 2026-12-31 13:04:54 IST
 
 - **Progression**: `9e02f63` --> `fb63e8e` --> `0a8d8bf`
