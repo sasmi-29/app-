@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [970ceee] - 2026-12-31 11:26:51 IST
+
+- **Progression**: `defe6ef` --> `cf59725` --> `970ceee`
+- **Old Commit Hash**: `defe6ef` (changelog commit: `cf59725`)
+- **New Commit Hash**: `970ceee`
+- **Timestamp (IST)**: `2026-12-31 11:26:51 IST`
+- **Commit Message**: `feat(nav): create responsive AppShell for phone and desktop`
+
+### Progression Summary
+Built adaptive AppShell switching between bottom NavigationBar on phones and NavigationRail on tablets/desktops.
+Extended desktop rail displays the TevoraLogo header and full destination labels.
+Used IndexedStack to preserve scroll and filter state across all five navigation tabs.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [defe6ef] - 2026-12-31 11:26:33 IST
 
 - **Progression**: `815bc7c` --> `a7a864f` --> `defe6ef`
