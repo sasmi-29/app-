@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9925428] - 2026-12-31 12:07:52 IST
+
+- **Progression**: `dafc31b` --> `fae04dc` --> `9925428`
+- **Old Commit Hash**: `dafc31b` (changelog commit: `fae04dc`)
+- **New Commit Hash**: `9925428`
+- **Timestamp (IST)**: `2026-12-31 12:07:52 IST`
+- **Commit Message**: `feat(community): add PostNeedScreen and category filtering`
+
+### Progression Summary
+Built PostNeedScreen validating title, category (Equipment, Volunteers, Venues, Coaching, Other), location, and description.
+Upgraded CommunityNeedsScreen with category filter chips, open/fulfilled status toggle, and Post a need workflow.
+Wired CommunityNeedsProvider persistence inside TevoraApp.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [dafc31b] - 2026-12-31 12:07:14 IST
 
 - **Progression**: `9623a5c` --> `b977ea2` --> `dafc31b`
