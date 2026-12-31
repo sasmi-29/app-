@@ -1,22 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/sport_team.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/teams_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/active_filters_bar.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/membership_requests_section.dart';
 import '../../widgets/team_card.dart';
-import 'team_detail_sheet.dart';
+import '../teams/create_team_screen.dart';
+import '../teams/edit_team_screen.dart';
+import 'team_detail_page.dart';
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({
     super.key,
     required this.teamsProvider,
+    required this.authProvider,
+    this.onRequestSignIn,
   });
 
   final TeamsProvider teamsProvider;
+  final AuthProvider authProvider;
+  final VoidCallback? onRequestSignIn;
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
@@ -29,6 +37,27 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _openTeamDetails(BuildContext context, SportTeam team) {
+    TeamDetailPage.open(
+      context,
+      teamId: team.id,
+      teamsProvider: widget.teamsProvider,
+      authProvider: widget.authProvider,
+      onRequestSignIn: widget.onRequestSignIn,
+      onEditTeam: (editable) => EditTeamScreen.open(
+        context,
+        teamId: editable.id,
+        teamsProvider: widget.teamsProvider,
+        authProvider: widget.authProvider,
+      ),
+      organizerRequestsBuilder: (managed) => MembershipRequestsSection(
+        teamId: managed.id,
+        teamsProvider: widget.teamsProvider,
+        authProvider: widget.authProvider,
+      ),
+    );
   }
 
   void _handleToggleJoin(BuildContext context, SportTeam team) {
@@ -84,35 +113,61 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             borderRadius:
                                 BorderRadius.circular(AppSpacing.radiusXl),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: AppSpacing.md,
+                            runSpacing: AppSpacing.md,
                             children: [
-                              const Text(
-                                'NEIGHBOURHOOD SPORTS',
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.0,
+                              ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 560),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'NEIGHBOURHOOD SPORTS',
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 1.0,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    const Text(
+                                      'Find your local team on Tevora',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w800,
+                                        height: 1.2,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Browse ${provider.allTeams.length} friendly teams by sport, neighbourhood, and skill level.',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14.5,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              const Text(
-                                'Find your local team on Tevora',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.2,
+                              FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: AppColors.primaryDark,
                                 ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                'Browse ${provider.allTeams.length} friendly teams by sport, location, and skill level.',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14.5,
+                                onPressed: () => CreateTeamScreen.open(
+                                  context,
+                                  teamsProvider: widget.teamsProvider,
+                                  authProvider: widget.authProvider,
+                                  onRequestSignIn: widget.onRequestSignIn,
                                 ),
+                                icon: const Icon(Icons.add_rounded),
+                                label: const Text('Create team'),
                               ),
                             ],
                           ),
@@ -126,7 +181,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               onChanged: provider.setSearchQuery,
                               decoration: InputDecoration(
                                 hintText:
-                                    'Search teams, sports, parks, or skill level...',
+                                    'Search teams, sports, parks, organizer, or skill...',
                                 prefixIcon: const Icon(Icons.search_rounded),
                                 suffixIcon: provider.searchQuery.isEmpty
                                     ? null
@@ -295,7 +350,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       icon: Icons.search_off_rounded,
                       title: 'No matching teams',
                       message:
-                          'Try clearing a sport, skill level, or location filter to see more neighbourhood teams.',
+                          'Try clearing a sport, skill level, or neighbourhood filter to see more teams.',
                       actionLabel: 'Clear filters',
                       onAction: _resetFilters,
                     ),
@@ -329,13 +384,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               isJoined: joined,
                               onToggleJoin: () =>
                                   _handleToggleJoin(context, team),
-                              onTap: () => TeamDetailSheet.show(
-                                context,
-                                team: team,
-                                isJoined: joined,
-                                onToggleJoin: () =>
-                                    _handleToggleJoin(context, team),
-                              ),
+                              onTap: () => _openTeamDetails(context, team),
                             );
                           },
                         );

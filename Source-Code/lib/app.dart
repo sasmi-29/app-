@@ -45,7 +45,7 @@ class _TevoraAppState extends State<TevoraApp> {
     _teamsProvider = widget.teamsProvider ?? TeamsProvider();
 
     _authProvider.loadSession();
-    _teamsProvider.loadJoinedTeams();
+    _teamsProvider.loadAll();
     _loadThemeMode();
   }
 
@@ -89,16 +89,24 @@ class _TevoraAppState extends State<TevoraApp> {
     setState(() => _selectedIndex = index);
   }
 
+  void _goToProfile() => _selectTab(TevoraTab.profile.index);
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _teamsProvider,
       builder: (context, _) {
         final pages = <Widget>[
-          DiscoverScreen(teamsProvider: _teamsProvider),
+          DiscoverScreen(
+            teamsProvider: _teamsProvider,
+            authProvider: _authProvider,
+            onRequestSignIn: _goToProfile,
+          ),
           TeamsScreen(
             teamsProvider: _teamsProvider,
+            authProvider: _authProvider,
             onBrowseTeams: () => _selectTab(TevoraTab.discover.index),
+            onRequestSignIn: _goToProfile,
           ),
           const ScheduleScreen(),
           const CommunityNeedsScreen(),
