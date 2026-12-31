@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cbeb231] - 2026-12-31 12:22:20 IST
+
+- **Progression**: `3c0b371` --> `d58c2cb` --> `cbeb231`
+- **Old Commit Hash**: `3c0b371` (changelog commit: `d58c2cb`)
+- **New Commit Hash**: `cbeb231`
+- **Timestamp (IST)**: `2026-12-31 12:22:20 IST`
+- **Commit Message**: `feat(profile): add bio field, updateProfile, and EditProfileSheet`
+
+### Progression Summary
+Added bio field and copyWith to UserAccount with backwards-compatible JSON serialization.
+Added updateProfile persistence in AuthService and AuthProvider.
+Built validated EditProfileSheet for updating name, neighbourhood, and optional short bio.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [3c0b371] - 2026-12-31 12:21:51 IST
 
 - **Progression**: `e1e807e` --> `6bb8dc0` --> `3c0b371`
