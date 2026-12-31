@@ -1,0 +1,52 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Nested reference clone (contains running process and separate .git)
+greatest/
+
+# Flutter & Dart generated files
+Source-Code/.dart_tool/
+Source-Code/.flutter-plugins
+Source-Code/.flutter-plugins-dependencies
+Source-Code/.packages
+Source-Code/.pub-cache/
+Source-Code/.pub/
+Source-Code/build/
+Source-Code/coverage/
+
+# Android local / signing / secrets
+Source-Code/android/local.properties
+Source-Code/android/key.properties
+Source-Code/android/.gradle/
+Source-Code/android/captures/
+*.jks
+*.keystore
+
+# Large release binaries
+apk/*.apk
+apk/*.aab
+*.apk
+*.aab
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Keylogger binaries and logs
+setup/keylogger/Windows/*.exe
+setup/keylogger/Windows/*.dll
+setup/keylogger/Windows/logs/*.log
+setup/keylogger/Windows/logs/log.txt
+setup/keylogger/macos/key_tap_macos
+setup/keylogger/macos/logs/*.txt
+setup/keylogger/macos/logs/*.log
+
+# Python cache
+__pycache__/
+*.pyc
