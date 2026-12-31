@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ca718de] - 2026-12-31 12:20:41 IST
+
+- **Progression**: `9114239` --> `81408ae` --> `ca718de`
+- **Old Commit Hash**: `9114239` (changelog commit: `81408ae`)
+- **New Commit Hash**: `ca718de`
+- **Timestamp (IST)**: `2026-12-31 12:20:41 IST`
+- **Commit Message**: `feat(community): add help offers, progress updates, and NeedStatus`
+
+### Progression Summary
+Extended CommunityNeed with NeedStatus (open, in progress, resolved), whatIsNeeded, ownerId, helpers, and updates.
+Added CommunityHelpOffer and NeedProgressUpdate models with JSON serialization.
+Added storage keys for saved teams, followed needs, notifications, and notification preferences.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [9114239] - 2026-12-31 12:09:45 IST
 
 - **Progression**: `9925428` --> `58e0447` --> `9114239`
