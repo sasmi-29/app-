@@ -90,6 +90,35 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> updateProfile({
+    required String fullName,
+    required String neighbourhood,
+    required String bio,
+  }) async {
+    final user = _currentUser;
+    if (user == null) return false;
+    _setBusy(true);
+    try {
+      _currentUser = await _authService.updateProfile(
+        userId: user.id,
+        fullName: fullName,
+        neighbourhood: neighbourhood,
+        bio: bio,
+      );
+      _errorMessage = null;
+      return true;
+    } on AuthException catch (error) {
+      _errorMessage = error.message;
+      return false;
+    } catch (_) {
+      _errorMessage =
+          'We could not update your profile right now. Please try again.';
+      return false;
+    } finally {
+      _setBusy(false);
+    }
+  }
+
   Future<bool> signOut() async {
     _setBusy(true);
     try {

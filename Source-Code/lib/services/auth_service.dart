@@ -114,6 +114,29 @@ class AuthService {
     return match;
   }
 
+  Future<UserAccount> updateProfile({
+    required String userId,
+    required String fullName,
+    required String neighbourhood,
+    required String bio,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final users = await _loadUsers(prefs);
+    final idx = users.indexWhere((u) => u.id == userId);
+    if (idx == -1) {
+      throw const AuthException('Could not find your account to update.');
+    }
+
+    final updated = users[idx].copyWith(
+      fullName: fullName.trim(),
+      neighbourhood: neighbourhood.trim(),
+      bio: bio.trim(),
+    );
+    users[idx] = updated;
+    await _saveUsers(prefs, users);
+    return updated;
+  }
+
   Future<void> signOut() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(AppConstants.sessionUserIdKey);

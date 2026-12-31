@@ -7,6 +7,7 @@ class UserAccount {
     required this.createdAt,
     required this.passwordHash,
     required this.salt,
+    this.bio = '',
   });
 
   final String id;
@@ -16,6 +17,24 @@ class UserAccount {
   final DateTime createdAt;
   final String passwordHash;
   final String salt;
+  final String bio;
+
+  UserAccount copyWith({
+    String? fullName,
+    String? neighbourhood,
+    String? bio,
+  }) {
+    return UserAccount(
+      id: id,
+      fullName: fullName ?? this.fullName,
+      email: email,
+      neighbourhood: neighbourhood ?? this.neighbourhood,
+      createdAt: createdAt,
+      passwordHash: passwordHash,
+      salt: salt,
+      bio: bio ?? this.bio,
+    );
+  }
 
   String get initials {
     final parts = fullName
@@ -37,6 +56,7 @@ class UserAccount {
       'createdAt': createdAt.toIso8601String(),
       'passwordHash': passwordHash,
       'salt': salt,
+      'bio': bio,
     };
   }
 
@@ -49,6 +69,7 @@ class UserAccount {
       createdAt: DateTime.parse(json['createdAt'] as String),
       passwordHash: json['passwordHash'] as String,
       salt: json['salt'] as String,
+      bio: (json['bio'] as String?) ?? '',
     );
   }
 }
