@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7e23baa] - 2026-12-31 11:19:40 IST
+
+- **Progression**: `ae1fe75` --> `7e23baa`
+- **Old Commit Hash**: `ae1fe75`
+- **New Commit Hash**: `7e23baa`
+- **Timestamp (IST)**: `2026-12-31 11:19:40 IST`
+- **Commit Message**: `chore(setup): initialize tevora workspace scaffold and ignore rules`
+
+### Progression Summary
+Copied project workflow scaffold (.agents, setup, apk, assets, opencode.json, PROMPT.md, CHANGELOG.md) to repository root.
+Added root .gitignore excluding build outputs, secrets, binaries, keylogger logs, and the nested greatest/ clone.
+Resolved merge conflict markers in setup/AGENTS.md with consistent commit and privacy rules.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
