@@ -4,6 +4,24 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [dafc31b] - 2026-12-31 12:07:14 IST
+
+- **Progression**: `9623a5c` --> `b977ea2` --> `dafc31b`
+- **Old Commit Hash**: `9623a5c` (changelog commit: `b977ea2`)
+- **New Commit Hash**: `dafc31b`
+- **Timestamp (IST)**: `2026-12-31 12:07:14 IST`
+- **Commit Message**: `feat(community): add CommunityNeed model and CommunityNeedsProvider`
+
+### Progression Summary
+Added CommunityNeed model and NeedCategory enum (equipment, volunteers, venues, coaching, other).
+Added CommunityNeedsProvider backed by SharedPreferences with seed local requests, category filtering, posting, and resolved status toggling.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [9623a5c] - 2026-12-31 12:06:43 IST
 
 - **Progression**: `b9a3c7b` --> `f98bfb8` --> `9623a5c`
