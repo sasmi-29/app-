@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [19879f8] - 2026-12-31 11:29:08 IST
+
+- **Progression**: `40a6240` --> `f8ae311` --> `19879f8`
+- **Old Commit Hash**: `40a6240` (changelog commit: `f8ae311`)
+- **New Commit Hash**: `19879f8`
+- **Timestamp (IST)**: `2026-12-31 11:29:08 IST`
+- **Commit Message**: `feat(auth): add sign-up screen with field validation and error states`
+
+### Progression Summary
+Built responsive SignUpScreen collecting name, email, neighbourhood, password, and confirmation.
+Added live inline validation after first submit, password strength hints, and visibility toggles.
+Integrated FormErrorBanner for duplicate-email and local storage failure messages.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [40a6240] - 2026-12-31 11:28:46 IST
 
 - **Progression**: `6dc9797` --> `bbe3141` --> `40a6240`
