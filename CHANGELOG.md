@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2ee17f8] - 2026-12-31 11:24:08 IST
+
+- **Progression**: `527bc0a` --> `744c514` --> `2ee17f8`
+- **Old Commit Hash**: `527bc0a` (changelog commit: `744c514`)
+- **New Commit Hash**: `2ee17f8`
+- **Timestamp (IST)**: `2026-12-31 11:24:08 IST`
+- **Commit Message**: `chore(structure): replace legacy screens with tevora architecture skeleton`
+
+### Progression Summary
+Removed legacy rainwater calculator screens and created Tevora feature directories under lib/screens/.
+Added AppConstants with app metadata and SharedPreferences storage keys.
+Updated main.dart, app.dart (TevoraApp), and widget_test.dart; flutter analyze (0 issues) and flutter test (1/1 passed).
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [527bc0a] - 2026-12-31 11:21:10 IST
 
 - **Progression**: `599a255` --> `22fcbec` --> `527bc0a`
