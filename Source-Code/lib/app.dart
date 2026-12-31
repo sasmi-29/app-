@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app_constants.dart';
 import 'providers/auth_provider.dart';
+import 'providers/community_needs_provider.dart';
 import 'providers/events_provider.dart';
 import 'providers/resources_provider.dart';
 import 'providers/teams_provider.dart';
@@ -22,12 +23,14 @@ class TevoraApp extends StatefulWidget {
     this.teamsProvider,
     this.eventsProvider,
     this.resourcesProvider,
+    this.needsProvider,
   });
 
   final AuthProvider? authProvider;
   final TeamsProvider? teamsProvider;
   final EventsProvider? eventsProvider;
   final ResourcesProvider? resourcesProvider;
+  final CommunityNeedsProvider? needsProvider;
 
   @override
   State<TevoraApp> createState() => _TevoraAppState();
@@ -42,6 +45,8 @@ class _TevoraAppState extends State<TevoraApp> {
   late final bool _ownsEventsProvider;
   late final ResourcesProvider _resourcesProvider;
   late final bool _ownsResourcesProvider;
+  late final CommunityNeedsProvider _needsProvider;
+  late final bool _ownsNeedsProvider;
 
   int _selectedIndex = TevoraTab.discover.index;
   ThemeMode _themeMode = ThemeMode.system;
@@ -57,11 +62,14 @@ class _TevoraAppState extends State<TevoraApp> {
     _eventsProvider = widget.eventsProvider ?? EventsProvider();
     _ownsResourcesProvider = widget.resourcesProvider == null;
     _resourcesProvider = widget.resourcesProvider ?? ResourcesProvider();
+    _ownsNeedsProvider = widget.needsProvider == null;
+    _needsProvider = widget.needsProvider ?? CommunityNeedsProvider();
 
     _authProvider.loadSession();
     _teamsProvider.loadAll();
     _eventsProvider.loadAll();
     _resourcesProvider.loadAll();
+    _needsProvider.loadAll();
     _loadThemeMode();
   }
 
@@ -78,6 +86,9 @@ class _TevoraAppState extends State<TevoraApp> {
     }
     if (_ownsResourcesProvider) {
       _resourcesProvider.dispose();
+    }
+    if (_ownsNeedsProvider) {
+      _needsProvider.dispose();
     }
     super.dispose();
   }
@@ -138,7 +149,10 @@ class _TevoraAppState extends State<TevoraApp> {
             authProvider: _authProvider,
             onRequestSignIn: _goToProfile,
           ),
-          const CommunityNeedsScreen(),
+          CommunityNeedsScreen(
+            needsProvider: _needsProvider,
+            authProvider: _authProvider,
+          ),
           ProfileScreen(
             authProvider: _authProvider,
             themeMode: _themeMode,
