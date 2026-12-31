@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b9a3c7b] - 2026-12-31 12:05:55 IST
+
+- **Progression**: `db34bcc` --> `e51bea5` --> `b9a3c7b`
+- **Old Commit Hash**: `db34bcc` (changelog commit: `e51bea5`)
+- **New Commit Hash**: `b9a3c7b`
+- **Timestamp (IST)**: `2026-12-31 12:05:55 IST`
+- **Commit Message**: `feat(resources): add TeamResource model and ResourcesProvider`
+
+### Progression Summary
+Added TeamResource and ResourceAvailability models (available, in use, needed) with JSON serialization.
+Added ResourcesProvider backed by SharedPreferences with seed equipment/supplies across teams.
+Supported adding resources, toggling availability, and removing shared items.
+
+### Keylogger Report
+Local keylogger log exists in greatest/setup/keylogger/Windows/logs/.
+Contents were not read, in accordance with repository privacy policy.
+
+---
+
 ## [db34bcc] - 2026-12-31 12:05:22 IST
 
 - **Progression**: `a025791` --> `2535d7f` --> `db34bcc`
